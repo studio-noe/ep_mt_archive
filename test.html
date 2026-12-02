@@ -366,6 +366,9 @@ body.lit .cascade .cl{animation:rise 1.9s cubic-bezier(.16,.9,.22,1) forwards;
   #nav{display:none}
   .g2,.g2u{grid-template-columns:minmax(0,1fr)}
   .g2>.cell:nth-child(even),.g2u>.cell:nth-child(even){border-left:0}
+  /* ★04 는 제목과 본문이 한 덩어리다. 한 칸으로 접히면 .cell 의 border-top 이
+     그 사이에 괘선을 그어 둘로 쪼개 놓는다. 여기서만 지운다 */
+  #s3 .g2u>.cell:nth-child(even){border-top:0;padding-top:0}
   .lede .cols{column-count:1}
   .out{-webkit-text-stroke-width:1px;text-stroke-width:1px}
   #peep{width:92px}
