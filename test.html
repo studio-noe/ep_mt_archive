@@ -655,23 +655,19 @@ const bfill = document.getElementById('bfill');
 /* ── 바닥 막대를 실제로 보이는 바닥에 붙인다 ──
    ★iOS 사파리에서 position:fixed 의 bottom:0 은 레이아웃 뷰포트 기준이다.
      주소창이 접히면 보이는 영역만 아래로 커지고 레이아웃 뷰포트는 그대로라,
-     막대가 화면 바닥에서 그만큼 떠 있고 그 아래로 본문이 비친다.
-     visualViewport 로 그 차이를 재서 음수 bottom 으로 내려 준다 */
+     막대가 화면 바닥에서 떠 있고 그 아래로 본문이 비친다.
+   ★scroll 에는 걸지 말 것 : 고무줄 스크롤 때마다 visualViewport 가 흔들려
+     막대가 스크롤에 딸려 내려가 사라진다. 주소창이 접히고 펴지는 건
+     resize 로 오니 그것만 본다. 값도 160px 로 묶는다 */
 (function(){
   const vv = window.visualViewport;
   if (!vv) return;
   const bar = document.getElementById('bar');
-  let q = false;
   const place = () => {
-    q = false;
-    const layoutH = document.documentElement.clientHeight;
-    const gap = layoutH - (vv.offsetTop + vv.height);   /* 보이는 바닥이 더 아래면 음수 */
-    bar.style.bottom = (gap < 0 ? gap : 0) + 'px';
+    const gap = document.documentElement.clientHeight - (vv.offsetTop + vv.height);
+    bar.style.bottom = (gap < 0 ? Math.max(gap, -160) : 0) + 'px';
   };
-  const ask = () => { if (!q){ q = true; requestAnimationFrame(place); } };
-  vv.addEventListener('resize', ask);
-  vv.addEventListener('scroll', ask);
-  addEventListener('scroll', ask, {passive:true});
+  vv.addEventListener('resize', place);
   place();
 })();
 
