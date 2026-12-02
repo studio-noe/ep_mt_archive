@@ -133,12 +133,7 @@ body.past1 #nav{opacity:1;pointer-events:auto}
    머리글자는 여섯 줄로 쌓이고, 내려갈수록 한 줄씩 채워지면서 옆으로 밀린다.
    ★가로로 한 줄 늘어뜨려 핀으로 넘기는 안은 걷어냈다(2026-12-02). 이 판에는
      안 맞는다. 되살리려면 커밋 3809270 을 본다 */
-#s1{position:relative}
-/* ★높이는 JS 가 innerHeight 로 박는다. 100vh 는 폰에서 주소창을 포함한
-     큰 값이라 그대로 두면 아래가 잘리거나 다음 섹션이 비친다 */
-#s1{height:100vh;overflow:hidden;isolation:isolate;
-  /* 아래쪽은 고정된 바닥 막대(#bar) 높이만큼 비워 meta 가 안 가리게 한다 */
-  padding:52px 0 42px;display:flex;flex-direction:column}
+#s1{position:relative;padding:calc(44px + 4vh) 0 0;overflow:hidden;isolation:isolate}
 /* ── 배경 영상 ──
    COROS 플라이오버(web/flyover.mp4). 밝은 위성 영상이라 그대로 깔면 글자를 먹는다.
    회색으로 눌러 밝히고, 사진 띠와 같은 방식으로 빨강 1도를 screen 으로 얹는다 */
@@ -151,10 +146,7 @@ body.past1 #nav{opacity:1;pointer-events:auto}
   filter:grayscale(1) brightness(1.35) contrast(.8)}
 #s1 .hdim{position:absolute;inset:0;background:var(--red);mix-blend-mode:screen}
 #s1 .meta{position:relative;z-index:2}
-/* ★flex:1 1 0 과 min-height:0 이어야 한다. auto 로 두면 칸이 글자 높이까지
-     늘어나서 clientHeight 와 scrollHeight 가 같아지고, 높이 맞추기가 안 돈다 */
-.cascade{flex:1 1 0;min-height:0;display:flex;flex-direction:column;
-  justify-content:center;padding:0 var(--pad);position:relative;z-index:2}
+.cascade{padding:0 var(--pad);position:relative;z-index:2}
 /* ── 한 줄씩 가림막 뒤에서 올라온다 ──
    참조 : details.so 의 Walton Family Foundation. 줄이 빈 자리에서 페이드인하는 게
    아니라 제 줄 높이만큼 아래에서 올라오면서, 넘치는 부분이 잘려 보이지 않는다.
@@ -416,7 +408,6 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   .pcell{height:54vh}
   #map .hold{max-width:100%}
   #bar{height:32px}
-  #s1{padding:46px 0 32px}
   #cr{padding-bottom:58px}
   /* 머리글이 두 줄로 접혀 레이아웃을 밀지 않게 줄인다 */
   #top{padding:10px var(--pad)}
@@ -958,11 +949,8 @@ cls.forEach(el=>{
 const s1 = document.getElementById('s1');
 /* ── 머리글자를 화면 폭에 맞춘다 ──
    ★scrollWidth 가 아니라 Range 로 재야 한다. 블록의 scrollWidth 는 글자 폭이
-     아니라 칸 폭이라 비율이 늘 1 로 나온다
-   ★높이도 여기서 박는다. 100vh 는 폰에서 주소창을 포함한 큰 값이라
-     그대로 두면 아래가 잘리거나 다음 섹션이 비친다 */
+     아니라 칸 폭이라 비율이 늘 1 로 나온다 */
 function fitCascade(){
-  s1.style.height = innerHeight + 'px';
   const cs = getComputedStyle(casc);
   const box = casc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   if (box <= 0) return;
@@ -980,15 +968,6 @@ function fitCascade(){
     const px = Math.min(100 * scale, 188);      /* 초광폭에서 터지지 않게 상한 */
     grp.forEach(el=>{ el.style.fontSize = px.toFixed(2)+'px'; });
   });
-  /* ★높이도 봐야 한다. 폭에만 맞추면 여섯 줄이 100vh 를 넘겨서
-     첫 줄이 머리글 밑으로 들어가고 아래 meta 가 잘린다 */
-  for (let i = 0; i < 3; i++){
-    const over = casc.scrollHeight / casc.clientHeight;
-    if (over <= 1.001) break;
-    cls.forEach(el=>{
-      el.style.fontSize = (parseFloat(el.style.fontSize) / over * 0.995).toFixed(2)+'px';
-    });
-  }
 }
 
 
@@ -997,7 +976,7 @@ function frame(){
   queued = false;
   const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
   bfill.setAttribute('width', (Math.min(1, h ? y/h : 0) * VW).toFixed(1));
-  /* 내려갈수록 한 줄씩 채워지면서 오른쪽으로 밀린다. 아랫줄일수록 빠르다.
+  /* 내려갈수록 한 줄씩 채워지면서 왼쪽으로 밀린다. 아랫줄일수록 빠르다.
      ★부등호를 뒤집지 말 것 : `k <` 면 맨 위에서 전부 채워진 채 시작해서
        스크롤할수록 한 줄씩 비는, 의도와 반대인 움직임이 된다 */
   const k = innerHeight ? y / innerHeight : 0;
@@ -1005,7 +984,7 @@ function frame(){
   cls.forEach(el=>{
     const i = +el.dataset.k;
     el.classList.toggle('fill', k > i * 0.13 + 0.08);
-    el.style.transform = 'translate3d(' + (kx * (9 + i * 11)).toFixed(2) + 'vw,0,0)';
+    el.style.transform = 'translate3d(' + (-kx * (9 + i * 11)).toFixed(2) + 'vw,0,0)';
   });
   const mid = y + innerHeight/2;
   let cu = 0;
