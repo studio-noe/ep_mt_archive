@@ -346,8 +346,16 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 .cnt{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
 .cnt .n{font-family:"Gasoek One",sans-serif;font-weight:400;color:var(--red);
   font-size:clamp(42px,6.4vw,82px);line-height:.85;letter-spacing:-.025em}
+/* ★공백으로 들여쓰기 하지 말 것 : pre-wrap 은 줄이 넘치면 왼쪽 끝으로
+   되돌아가서, 좁은 화면에서 값이 라벨 자리까지 밀고 들어온다.
+   라벨과 값을 두 칸으로 나눠 값이 제 칸 안에서만 접히게 한다 */
 #spec{margin-top:24px;font:500 11.5px/1.9 "DM Mono",monospace;
-  white-space:pre-wrap;letter-spacing:.03em;color:var(--ink);overflow-x:auto}
+  letter-spacing:.03em;color:var(--ink)}
+#spec .row{display:grid;grid-template-columns:4.6em minmax(0,1fr);
+  gap:0 14px;margin-bottom:15px}
+#spec .row:last-child{margin-bottom:0}
+#spec .row b{font-weight:500;color:var(--red)}
+#spec .row span{min-width:0}
 .edge{margin-top:24px;font:500 11px "DM Mono",monospace;
   letter-spacing:.03em;line-height:2;color:var(--dim)}
 
@@ -874,28 +882,27 @@ bmtog.addEventListener('click', ()=>{
 /* ── 숫자와 명세 ── */
 document.getElementById('cutline').innerHTML =
   'PHOTO '+nP+' / VIDEO '+nV+'<br>OCTOBER '+n10+' / JULY '+n7;
-document.getElementById('spec').textContent =
-`본촬영   2026.10.25 (일)  08:23:28-14:56:36
-         21.25 km / 달린 시간 4시간 52분 / 누적 상승 1,171 m
-         평균 심박 141 bpm / 최고 심박 180 bpm
-         고도 18-233 m
-
-답사     2026.07.12 (일)  06:12-11:34
-         22.99 km / 달린 시간 4시간 52분 / 누적 상승 949 m
-         평균 심박 153 bpm / 최고 심박 180 bpm
-         고도 0-232 m
-
-기록     `+D.photos.length+`컷 (사진 `+nP+` / 영상 `+nV+`)
-         10월 `+n10+`컷 + 7월 `+n7+`컷
-         GPS 전 구간 기록
-         사진과 영상 기록 사이의 최대 공백 1.28 km
-
-장비     COROS PACE 3 (GPS 기록 14,607점, 1초 간격)
-         iPhone 16 Pro 기본 카메라 / TimeStamp Camera
-
-경계     구 경계 통과 16회
-         은평 / 고양시 덕양구 10회, 은평 / 서대문구 6회
-         은평구 내 행정동 14개 통과`;
+const SPEC = [
+  ['본촬영', ['2026.10.25 (일) 08:23:28-14:56:36',
+              '21.25 km / 달린 시간 4시간 52분 / 누적 상승 1,171 m',
+              '평균 심박 141 bpm / 최고 심박 180 bpm',
+              '고도 18-233 m']],
+  ['답사',   ['2026.07.12 (일) 06:12-11:34',
+              '22.99 km / 달린 시간 4시간 52분 / 누적 상승 949 m',
+              '평균 심박 153 bpm / 최고 심박 180 bpm',
+              '고도 0-232 m']],
+  ['기록',   [D.photos.length+'컷 (사진 '+nP+' / 영상 '+nV+')',
+              '10월 '+n10+'컷 + 7월 '+n7+'컷',
+              'GPS 전 구간 기록',
+              '사진과 영상 기록 사이의 최대 공백 1.28 km']],
+  ['장비',   ['COROS PACE 3 (GPS 기록 14,607점, 1초 간격)',
+              'iPhone 16 Pro 기본 카메라 / TimeStamp Camera']],
+  ['경계',   ['구 경계 통과 16회',
+              '은평 / 고양시 덕양구 10회, 은평 / 서대문구 6회',
+              '은평구 내 행정동 14개 통과']],
+];
+document.getElementById('spec').innerHTML = SPEC.map(([k, v]) =>
+  '<div class="row"><b>'+k+'</b><span>'+v.join('<br>')+'</span></div>').join('');
 
 /* ── 확대 보기 ── */
 const lb = document.getElementById('lb'), fig = lb.querySelector('.fig');
