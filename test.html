@@ -127,9 +127,12 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:35;
   height:calc(42px + env(safe-area-inset-bottom, 0px));
   padding-bottom:env(safe-area-inset-bottom, 0px);
-  pointer-events:none;background:var(--red)}
+  pointer-events:none;background:var(--red);
+  /* ::after 가 안 먹는 경우를 대비한 두 번째 방어. 그림자를 아래로 400px
+     흘리면 요소 자신이 그리는 거라 의사요소보다 덜 깨진다 */
+  box-shadow:0 400px 0 0 var(--red)}
 #bar::after{content:"";position:absolute;left:0;right:0;top:100%;
-  height:240px;background:var(--red)}
+  height:400px;background:var(--red)}
 #bar svg{display:block;width:100%;height:100%}
 #bar .bg{fill:none;stroke:var(--paper);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
