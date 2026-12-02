@@ -135,8 +135,22 @@ body.past1 #nav{opacity:1;pointer-events:auto}
    다음 섹션이 평소처럼 올라온다.
    ★#s1 자체에 overflow 를 걸지 말 것 : sticky 는 스크롤 조상 안에서 죽는다 */
 #s1{position:relative}
-#s1 .pin{position:sticky;top:0;height:100vh;overflow:hidden;
+/* ★높이는 JS 가 innerHeight 로 박는다. 100vh 는 폰에서 주소창을 뺀 크기와
+     달라서, 핀이 화면보다 크거나 작아지고 아래 섹션이 비친다 */
+#s1 .pin{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;
   display:flex;flex-direction:column}
+/* ── 배경 영상 ──
+   COROS 플라이오버(web/flyover.mp4). 밝은 위성 영상이라 그대로 깔면 글자를 먹는다.
+   회색으로 눌러 밝히고, 사진 띠와 같은 방식으로 빨강 1도를 screen 으로 얹는다 */
+/* ★2도를 먼저 만들고, 그 다음 통째로 흐리게 한다.
+     순서를 바꿔 빨강 덮개의 투명도만 낮추면 어두운 데가 검붉게 남아
+     화면 전체가 빨간 판이 되고 외곽선 글자가 묻힌다 */
+#s1 .hbgwrap{position:absolute;inset:0;z-index:0;isolation:isolate;
+  opacity:.22;pointer-events:none}
+#s1 .hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:grayscale(1) brightness(1.35) contrast(.8)}
+#s1 .hdim{position:absolute;inset:0;background:var(--red);mix-blend-mode:screen}
+#s1 .meta{position:relative;z-index:2}
 .cascade{flex:1 1 auto;display:flex;align-items:center;
   padding:0 var(--pad);white-space:nowrap;position:relative;z-index:2;
   will-change:transform}
@@ -168,12 +182,6 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 #s1 .meta div{font:500 12px/1.9 "DM Mono",monospace;
   letter-spacing:.03em;color:var(--dim)}
 #s1 .meta b{color:var(--red);font-weight:500}
-/* 여는 면 바닥의 능선 한 줄 */
-#silo{height:clamp(120px,19vh,210px);border-top:var(--rule);
-  border-bottom:var(--rule);position:relative}
-#silo svg{display:block;width:100%;height:100%}
-#silo .lb{position:absolute;left:var(--pad);top:10px;
-  font:500 11px "DM Mono",monospace;letter-spacing:.1em;color:var(--red)}
 
 /* ══ 02 은평둘레길 ══ */
 #s2 .ttl{font-size:clamp(46px,9.4vw,142px);line-height:.9;margin-bottom:22px}
@@ -359,18 +367,18 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 /* ── 드러나기 ── */
 /* ★이 클래스 이름을 `in` 으로 쓰지 말 것 : 래퍼 클래스와 겹쳐 그리드 규칙에 걸린다.
    실제로 지도가 527px 자리에서 238px 로 찌그러졌다. */
-.rv{opacity:0;transform:translateY(22px);
-  transition:opacity 1.5s cubic-bezier(.17,.84,.26,1),transform 1.5s cubic-bezier(.17,.84,.26,1)}
+.rv{opacity:0;transform:translateY(26px);
+  transition:opacity 2.2s cubic-bezier(.17,.84,.26,1),transform 2.2s cubic-bezier(.17,.84,.26,1)}
 .rv.seen{opacity:1;transform:none}
-.rv.d1{transition-delay:.18s}.rv.d2{transition-delay:.36s}.rv.d3{transition-delay:.54s}
+.rv.d1{transition-delay:.26s}.rv.d2{transition-delay:.52s}.rv.d3{transition-delay:.78s}
 /* 섹션 타이틀도 히어로와 같은 가림막 올라오기.
    ★.ttl 자체는 .rv 를 끈다. 바깥이 같이 떠오르면 가림막이 의미가 없다 */
 .ttl.rv{opacity:1;transform:none;transition:none}
 .lnbox{display:block;overflow:hidden}
 .ttl .ln{display:inline-block;vertical-align:top;
   transform:translateY(105%);opacity:0;
-  transition:transform 1.05s cubic-bezier(.16,.84,.24,1) calc(var(--d) * 110ms),
-             opacity .5s linear calc(var(--d) * 110ms)}
+  transition:transform 1.5s cubic-bezier(.16,.84,.24,1) calc(var(--d) * 150ms),
+             opacity .7s linear calc(var(--d) * 150ms)}
 .ttl.seen .ln{transform:none;opacity:1}
 
 /* ── 확대 보기 ── */
@@ -444,6 +452,11 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 <!-- ═══════════ 01 여는 면 ═══════════ -->
 <section id="s1">
   <div class="pin">
+  <div class="hbgwrap" aria-hidden="true">
+    <video class="hbg" src="web/flyover.mp4" autoplay muted loop playsinline
+           preload="auto"></video>
+    <div class="hdim"></div>
+  </div>
   <div class="cascade">
     <div class="cl out" style="--d:0" data-k="0">MOUNTAINS</div>
     <div class="cl out" style="--d:1" data-k="1">THROUGH</div>
@@ -457,7 +470,6 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
     <div>은평의 산 문화 기록 &nbsp;/&nbsp; 은평로컬기록가 2기 Noe</div>
     <div>SCROLL &darr;</div>
   </div>
-  <div id="silo"><span class="lb">ELEVATION 18&ndash;233 M</span></div>
   </div>
 </section>
 
@@ -619,12 +631,8 @@ const nV = D.photos.filter(p=>p.t==='v').length;
 const n10= D.photos.filter(p=>p.d===10).length;
 const n7 = D.photos.filter(p=>p.d===7).length;
 
-/* ── 여는 면 바닥의 능선 한 줄 ── */
-document.getElementById('silo').insertAdjacentHTML('afterbegin',
-  '<svg viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="none">' +
-  '<path d="'+line+' L'+VW+','+VH+' L0,'+VH+' Z" fill="#FF0000" opacity=".07"/>' +
-  '<path d="'+line+'" fill="none" stroke="#FF0000" stroke-width="1.2" ' +
-  'vector-effect="non-scaling-stroke"/></svg>');
+/* 여는 면 바닥의 능선 띠는 뺐다.
+   고정된 바닥 막대(#bar)가 같은 능선을 이미 그리고 있어 둘이 겹쳐 보였다 */
 
 /* ── 바닥 진행 막대 ── */
 document.getElementById('bar').innerHTML =
@@ -958,8 +966,12 @@ cls.forEach(el=>{
    ★글자 크기를 화면 폭에 맞추던 fitCascade 는 없앴다. 이제 한 줄로 늘어뜨리는 게
      목적이라 폭에 맞춰 줄이면 흐를 것이 남지 않는다 */
 const s1 = document.getElementById('s1');
+const pin = s1.querySelector('.pin');
 let TRAVEL = 0, OFF = [];
 function measure(){
+  /* ★핀 높이를 innerHeight 로 박는다. 100vh 는 폰에서 주소창을 포함한 큰 값이라
+     그대로 두면 핀이 화면보다 커서 아래가 잘리거나 다음 섹션이 비친다 */
+  pin.style.height = innerHeight + 'px';
   s1.style.height = '';
   /* ★오른쪽 여백을 따로 더해야 한다. scrollWidth 는 왼쪽 패딩만 품고 있어서
      그냥 빼면 마지막 글자가 화면 오른쪽 끝에 딱 붙은 채로 끝난다 */
