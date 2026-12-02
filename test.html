@@ -127,14 +127,15 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 #s1{padding:calc(44px + 4vh) 0 0;position:relative}
 .cascade{padding:0 var(--pad);position:relative;z-index:2}
 .cascade .cl{font-family:"Gasoek One",sans-serif;font-weight:400;
-  font-size:clamp(40px,10.6vw,168px);line-height:.96;letter-spacing:-.035em;
-  white-space:nowrap;opacity:0}
+  font-size:clamp(40px,10.6vw,168px);line-height:.96;letter-spacing:-.025em;
+  white-space:nowrap;opacity:0;transform:translateY(.62em)}
 .cascade .cl.kr{font-size:clamp(27px,7.1vw,112px);
-  letter-spacing:-.035em;line-height:1.02}
-body.lit .cascade .cl{animation:rise 1.1s cubic-bezier(.33,0,.2,1) forwards;
+  letter-spacing:-.025em;line-height:1.02}
+/* ★깊이는 em 으로 잡는다. px 로 두면 글자 크기가 화면 폭을 따라 변하는 동안
+     작은 화면에서는 과하게, 큰 화면에서는 안 보이게 움직인다 */
+body.lit .cascade .cl{animation:rise 1.35s cubic-bezier(.17,.84,.26,1) forwards;
   animation-delay:calc(var(--d) * 130ms)}
-/* ★움직이지 않는다. 제자리에서 밝아지기만 한다 */
-@keyframes rise{to{opacity:1}}
+@keyframes rise{to{opacity:1;transform:none}}
 /* 빈칸 자리의 괘선. 글자 바닥에 붙인다 */
 .cascade .rule{display:inline-block;width:clamp(46px,9vw,150px);height:.07em;
   background:var(--red);margin:0 .22em;vertical-align:baseline}
