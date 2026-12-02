@@ -183,8 +183,11 @@ body.lit .cascade .cl{animation:rise .9s cubic-bezier(.17,.84,.26,1) forwards;
 #peep{position:absolute;z-index:4;width:124px;top:4px;
   opacity:0;transition:opacity .25s;pointer-events:none;
   background:var(--paper);border:var(--rule)}
+#peep .f{position:relative;isolation:isolate;display:block}
+#peep .f::after{content:"";position:absolute;inset:0;
+  background:var(--red);mix-blend-mode:screen;pointer-events:none}
 #peep img,#peep video{width:100%;height:162px;object-fit:cover;display:block;
-  filter:grayscale(1) contrast(1.06)}
+  filter:grayscale(1) brightness(1.55) contrast(.78)}
 #peep span{display:block;padding:5px 7px 6px;
   font:500 10px/1.5 "DM Mono",monospace;color:var(--ink);letter-spacing:.04em}
 #prof.live #peep{opacity:1}
@@ -207,22 +210,34 @@ body.lit .cascade .cl{animation:rise .9s cubic-bezier(.17,.84,.26,1) forwards;
   scrollbar-width:none;-ms-overflow-style:none}
 #strip::-webkit-scrollbar{display:none}
 #strip.drag{cursor:grabbing;scroll-snap-type:none}
-.pcell{position:relative;flex:0 0 clamp(200px,22vw,320px);
+.pcell{position:relative;isolation:isolate;flex:0 0 clamp(200px,22vw,320px);
   height:clamp(340px,62vh,600px);overflow:hidden;scroll-snap-align:center;
   cursor:pointer;border:0;border-left:var(--rule);padding:0;display:block;
   background:var(--paper)}
 .pcell:first-child{border-left:0}
-/* 참조 사이트처럼 흑백. 색은 빨강만 갖는다 */
+/* ── 기본은 인쇄물과 같은 빨강 1도 ──
+   회색 사진 위에 순빨강을 screen 으로 얹으면
+   screen(a, (1,0,0)) = (1, a, a) : 검정은 빨강이 되고 흰색은 흰색으로 남는다.
+   +level-colors "#FF0000",white 와 같은 결과다.
+   ★screen 앞에서 사진을 밝혀 둬야 한다(brightness 1.55 / contrast .78).
+     원본 그대로 얹으면 어두운 숲 사진이 통째로 새빨개져서 종이가 안 남는다.
+   ★mix-blend-mode 는 isolation:isolate 안에 가둔다. 안 가두면 아래 종이까지 섞인다 */
 .pcell img{width:100%;height:100%;object-fit:cover;
-  filter:grayscale(1) contrast(1.05);
+  filter:grayscale(1) brightness(1.55) contrast(.78);
   transition:filter .55s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.pcell:hover img,.pcell:focus-visible img{filter:none;transform:scale(1.04)}
+.pcell::after{content:"";position:absolute;inset:0;z-index:1;
+  background:var(--red);mix-blend-mode:screen;pointer-events:none;
+  transition:opacity .55s}
+.pcell:hover::after,.pcell:focus-visible::after,.pcell.lit::after{opacity:0}
+/* ★hover 에만 걸지 말 것 : 폰에는 hover 가 없어 끝까지 흑백으로 남는다.
+   가운데로 스냅된 컷에 .lit 를 붙여 색을 되돌린다 */
+.pcell:hover img,.pcell:focus-visible img,.pcell.lit img{filter:none;transform:scale(1.04)}
 .pcell .pc{position:absolute;left:0;right:0;bottom:0;z-index:2;
   padding:30px 12px 11px;pointer-events:none;text-align:left;
   background:linear-gradient(transparent,#000000a6);
   font:500 11px/1.6 "DM Mono",monospace;color:var(--paper);letter-spacing:.05em;
   transform:translateY(8px);opacity:.82;transition:.45s}
-.pcell:hover .pc{transform:none;opacity:1}
+.pcell:hover .pc,.pcell.lit .pc{transform:none;opacity:1}
 .pcell .pc b{font-family:"DM Mono",monospace;font-weight:500;font-size:15px;
   letter-spacing:.02em;display:block;margin-bottom:1px;color:var(--red)}
 
@@ -615,9 +630,9 @@ function scrub(clientX){
     else        { peep.style.right = '4px'; peep.style.left  = 'auto'; }
     if (peep.dataset.n !== best.n){
       peep.dataset.n = best.n;
-      peep.innerHTML = (best.t==='v'
+      peep.innerHTML = '<span class="f">' + (best.t==='v'
         ? '<video src="'+src(best)+'" muted playsinline autoplay loop></video>'
-        : '<img src="'+src(best)+'" alt="">') +
+        : '<img src="'+src(best)+'" alt="">') + '</span>' +
         '<span>'+best.km.toFixed(2)+' km / '+best.hr+' bpm / '+best.tm+'</span>';
     }
     const el = plot.querySelector('.cut[data-i="'+bi+'"]');
@@ -660,6 +675,24 @@ strip.addEventListener('click', e => {
   const c = e.target.closest('.pcell');
   if (c && !strip.dataset.moved) openLb(SEL[+c.dataset.s], SEL);
 });
+/* 가운데 온 컷만 색을 되찾는다 */
+(function(){
+  let q = false;
+  const lit = () => {
+    q = false;
+    const mid = strip.scrollLeft + strip.clientWidth / 2;
+    let best = null, bd = Infinity;
+    for (const c of strip.children){
+      const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      if (d < bd){ bd = d; best = c; }
+    }
+    for (const c of strip.children) c.classList.toggle('lit', c === best);
+  };
+  strip.addEventListener('scroll', ()=>{ if (!q){ q = true; requestAnimationFrame(lit); } });
+  addEventListener('resize', lit);
+  lit();
+})();
+
 /* 끌어서 넘기기 */
 (function(){
   let down=false, sx=0, sl=0;
