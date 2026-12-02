@@ -124,7 +124,9 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 #bar svg{display:block;width:100%;height:100%}
 #bar .bg{fill:none;stroke:var(--paper);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
+/* 능선 전체는 흐리게 깔아두고, 지나온 만큼만 그 위에 더 진하게 덮는다 */
 #bar .fl{fill:var(--paper);opacity:.26}
+#bar g .fl{opacity:.4}
 
 /* ══ 01 여는 면 ══ */
 /* ── 머리글자는 가로로 한 줄 ──
@@ -628,6 +630,7 @@ document.getElementById('silo').insertAdjacentHTML('afterbegin',
 document.getElementById('bar').innerHTML =
   '<svg viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="none">' +
   '<clipPath id="bclip"><rect id="bfill" x="0" y="0" width="0" height="'+VH+'"/></clipPath>' +
+  '<path class="fl" d="'+line+' L'+VW+','+VH+' L0,'+VH+' Z"/>' +
   '<path class="bg" d="'+line+'"/>' +
   '<g clip-path="url(#bclip)">' +
     '<path class="fl" d="'+line+' L'+VW+','+VH+' L0,'+VH+' Z"/>' +
