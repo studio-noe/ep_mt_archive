@@ -997,7 +997,7 @@ function frame(){
   queued = false;
   const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
   bfill.setAttribute('width', (Math.min(1, h ? y/h : 0) * VW).toFixed(1));
-  /* 내려갈수록 한 줄씩 채워지면서 옆으로 밀린다.
+  /* 내려갈수록 한 줄씩 채워지면서 오른쪽으로 밀린다. 아랫줄일수록 빠르다.
      ★부등호를 뒤집지 말 것 : `k <` 면 맨 위에서 전부 채워진 채 시작해서
        스크롤할수록 한 줄씩 비는, 의도와 반대인 움직임이 된다 */
   const k = innerHeight ? y / innerHeight : 0;
@@ -1005,7 +1005,7 @@ function frame(){
   cls.forEach(el=>{
     const i = +el.dataset.k;
     el.classList.toggle('fill', k > i * 0.13 + 0.08);
-    el.style.transform = 'translate3d(' + (-kx * (9 + i * 11)).toFixed(2) + 'vw,0,0)';
+    el.style.transform = 'translate3d(' + (kx * (9 + i * 11)).toFixed(2) + 'vw,0,0)';
   });
   const mid = y + innerHeight/2;
   let cu = 0;
