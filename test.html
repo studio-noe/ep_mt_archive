@@ -117,12 +117,14 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 /* ── 바닥 능선 진행 막대 ──
    스크롤한 분량을 능선 모양으로 채운다. 숫자는 붙이지 않는다 :
    스크롤 위치는 거리가 아니다. 실제 km 는 02 셀의 고도 그래프에서만 말한다. */
+/* ★바탕을 빨강으로 둔다. 흰 바탕이면 본문과 같은 색이라 띠가 어디서
+     시작하는지 안 보인다. 색이 뒤집혔으니 능선과 채움도 흰색이어야 한다 */
 #bar{position:fixed;left:0;right:0;bottom:0;height:42px;z-index:35;
-  pointer-events:none;background:var(--paper);border-top:var(--rule)}
+  pointer-events:none;background:var(--red)}
 #bar svg{display:block;width:100%;height:100%}
-#bar .bg{fill:none;stroke:var(--red);stroke-width:1;opacity:.3;
+#bar .bg{fill:none;stroke:var(--paper);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
-#bar .fl{fill:var(--red);opacity:.14}
+#bar .fl{fill:var(--paper);opacity:.26}
 
 /* ══ 01 여는 면 ══ */
 /* ── 머리글자는 가로로 한 줄 ──
