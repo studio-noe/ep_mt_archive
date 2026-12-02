@@ -11,7 +11,7 @@
 <style>
 /* ══════════════════════════════════════════════════════════════
    인쇄면(print/layout.html)의 웹판.
-   타이틀 Gasoek One / 본문 Chiron Hei HK / 수치와 캡션 DM Mono Medium.
+   타이틀과 큰 숫자 Gasoek One / 본문 Chiron Hei HK / 수치와 캡션 DM Mono Medium.
    Gothic A1 을 남겨 둔 이유 두 가지 :
    1) 굵은 한글 소제목. Chiron Hei HK 는 구글폰트에 400 하나뿐이다
    2) ★400 을 꼭 같이 불러야 한다. Chiron Hei HK 는 홍콩 서체라 한글 음절이
@@ -48,7 +48,7 @@ body{background:var(--paper);color:var(--ink);
 img{display:block;max-width:100%}
 
 /* ── 자간 세 단계 ──
-   타이틀 -.035em (고정) / 한글 본문 -.015em / 수치와 캡션 .03em
+   타이틀과 큰 숫자 -.025em / 한글 본문 -.015em / 수치와 캡션 .03em
    / 대문자 모노 라벨 .1em
    ★한 덩어리로 만지지 말 것. 라벨은 넓어야 라벨로 읽히고
      수치는 좁아야 한 줄로 붙는다. 섞으면 둘 다 어정쩡해진다 */
@@ -69,8 +69,9 @@ img{display:block;max-width:100%}
 .ch{font-family:"Gothic A1",sans-serif;font-weight:800;color:var(--red);
   font-size:clamp(19px,1.5vw,22px);line-height:1.34;letter-spacing:-.025em;
   word-break:keep-all}
-.hd{font-family:"DM Mono",monospace;font-weight:500;font-size:12px;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+/* 큰 숫자에 붙는 단위와 라벨. 숫자와 같은 타이틀 서체로 간다 */
+.hd{font-family:"Gasoek One",sans-serif;font-weight:400;font-size:15px;
+  letter-spacing:-.01em;text-transform:uppercase;color:var(--red)}
 /* ★양끝맞춤을 쓰지 말 것 : keep-all 과 겹치면 단어를 못 쪼개 글줄에 구멍이 뚫린다 */
 .body{font-size:15.5px;line-height:1.85;letter-spacing:-.015em;
   word-break:keep-all;text-align:left}
@@ -155,9 +156,9 @@ body.lit .cascade .cl{animation:rise 1.9s cubic-bezier(.16,.9,.22,1) forwards;
 #s2 .ttl{font-size:clamp(46px,9.4vw,142px);line-height:.9;margin-bottom:22px}
 .lede .cols{column-count:2;column-gap:30px}
 .lede .cols p{break-inside:avoid-column}
-.big .n{font-family:"DM Mono",monospace;font-weight:500;color:var(--red);
-  font-size:clamp(44px,7.4vw,96px);line-height:.86;letter-spacing:-.045em}
-.big .n u{font-size:.26em;text-decoration:none;letter-spacing:0}
+.big .n{font-family:"Gasoek One",sans-serif;font-weight:400;color:var(--red);
+  font-size:clamp(44px,7.4vw,96px);line-height:.86;letter-spacing:-.025em}
+.big .n u{font-size:.26em;text-decoration:none;letter-spacing:-.01em}
 .big dl{margin-top:20px;display:grid;grid-template-columns:auto 1fr;
   gap:3px 16px;font:500 12px "DM Mono",monospace;letter-spacing:.03em}
 .big dt{color:var(--dim)}
@@ -308,8 +309,8 @@ body.lit .cascade .cl{animation:rise 1.9s cubic-bezier(.16,.9,.22,1) forwards;
 #bmtog[aria-pressed="true"] .sw{background:var(--red)}
 #bmtog[aria-pressed="true"] .sw::after{background:var(--paper);transform:translateX(16px)}
 .cnt{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
-.cnt .n{font-family:"DM Mono",monospace;font-weight:500;color:var(--red);
-  font-size:clamp(42px,6.4vw,82px);line-height:.85;letter-spacing:-.045em}
+.cnt .n{font-family:"Gasoek One",sans-serif;font-weight:400;color:var(--red);
+  font-size:clamp(42px,6.4vw,82px);line-height:.85;letter-spacing:-.025em}
 #spec{margin-top:24px;font:500 11.5px/1.9 "DM Mono",monospace;
   white-space:pre-wrap;letter-spacing:.03em;color:var(--ink);overflow-x:auto}
 .edge{margin-top:24px;font:500 11px "DM Mono",monospace;
