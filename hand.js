@@ -123,14 +123,14 @@ function drawLM(hands){
   const X=p=>(1-p.x)*w, Y=p=>p.y*h;      // 미리보기가 거울이라 x를 뒤집어 맞춘다
   hands.forEach(L=>{
     const paw=isPaw(L);
-    hcx.strokeStyle=paw?'rgba(240,162,60,.95)':'rgba(140,150,140,.5)';  // 펼친 손이면 앰버
+    hcx.strokeStyle=paw?'rgba(255,82,82,.95)':'rgba(140,150,140,.5)';  // 펼친 손이면 빨강
     hcx.lineWidth=paw?1.6:1;
     hcx.beginPath();
     BONES.forEach(([a,b])=>{hcx.moveTo(X(L[a]),Y(L[a]));hcx.lineTo(X(L[b]),Y(L[b]));});
     hcx.stroke();
     hcx.fillStyle=paw?'#ece9dd':'rgba(236,233,221,.45)';
     L.forEach(p=>hcx.fillRect(X(p)-1.5,Y(p)-1.5,3,3));
-    hcx.fillStyle=paw?'#f0a23c':'rgba(240,162,60,.4)';   // 손목에 높이 표시
+    hcx.fillStyle=paw?'#FF5252':'rgba(255,82,82,.4)';   // 손목에 높이 표시
     hcx.fillRect(0,Y(L[0])-1,w,1.5);
   });
 }

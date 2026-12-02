@@ -56,7 +56,7 @@ img{display:block;max-width:100%}
 /* 외곽선 글자. 참조 사이트의 서명이다 */
 .out{color:transparent;
   -webkit-text-stroke:1.5px var(--red);text-stroke:1.5px var(--red);
-  transition:color .7s cubic-bezier(.4,0,.2,1)}
+  transition:color .45s cubic-bezier(.4,0,.2,1)}
 .out.fill{color:var(--red)}
 .mono{font-family:"DM Mono",monospace;font-weight:500;font-size:12px;
   letter-spacing:.06em;line-height:1.9;color:var(--dim)}
@@ -126,7 +126,7 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 .cascade .cl.kr{font-size:clamp(27px,7.1vw,112px);
   letter-spacing:-.035em;line-height:1.02}
 body.lit .cascade .cl{animation:rise .9s cubic-bezier(.17,.84,.26,1) forwards;
-  animation-delay:calc(var(--d) * 85ms)}
+  animation-delay:calc(var(--d) * 130ms)}
 @keyframes rise{to{opacity:1;transform:none}}
 /* 빈칸 자리의 괘선. 글자 바닥에 붙인다 */
 .cascade .rule{display:inline-block;width:clamp(46px,9vw,150px);height:.07em;
@@ -911,7 +911,10 @@ function frame(){
   const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
   bfill.setAttribute('width', (Math.min(1, h ? y/h : 0) * VW).toFixed(1));
   const k = innerHeight ? y / innerHeight : 0;
-  cls.forEach(el=>el.classList.toggle('fill', k < +el.dataset.k * 0.12 + 0.06));
+  /* ★부등호를 뒤집지 말 것 : `k <` 면 맨 위에서 전부 채워진 채 시작해서
+     스크롤할수록 한 줄씩 비는, 의도와 반대인 움직임이 된다.
+     맨 위는 외곽선뿐이고, 내려갈수록 위에서부터 한 줄씩 채워진다 */
+  cls.forEach(el=>el.classList.toggle('fill', k > +el.dataset.k * 0.13 + 0.08));
   const mid = y + innerHeight/2;
   let cu = 0;
   secs.forEach((s,i)=>{ if (s && s.offsetTop <= mid) cu = i; });

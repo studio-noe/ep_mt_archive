@@ -135,11 +135,11 @@ function setPhoto(i){i=Math.max(0,Math.min(PH.length-1,i));if(i===cur)return;cur
   mkm.textContent=p.km.toFixed(1)+'km';mhr.textContent='♥'+p.hr;mele.textContent='↑'+p.ele+'m';
   const g=stackOf(i);mtype.textContent=(p.t==='v'?'▶ 영상':(p.t==='f'?'▲ 지도의 시선':'◻ 사진'))+(g.length>1?' '+(g.indexOf(i)+1)+'/'+g.length:'');mhr.style.color=hrHex(p.hr);
   pn.textContent=(p.t==='f')?'기록 없음':p.n;if(stimeEl)stimeEl.textContent=p.tm;if(sdateEl)sdateEl.textContent=DATE[p.d]||'';moveMarker(p.km);moveMapDot(p);burst=1;}
-// 심박 3단. ★색상(hue)은 하나다 — 인쇄 1도 빨강 #cd4e37 의 밝기 변주.
+// 심박 3단. ★색상(hue)은 하나다 : 화면 빨강 #FF0000 의 밝기 변주.
 // 어두운 바탕이라 '밝을수록 세다'로 읽힌다 : 가라앉음 → 기준 → 밝음.
 // 옛 ramp 는 moss(초록) / amber(주황) / berry 로 색상이 셋이라 따로 놀았다.
 // ★다른 색상을 다시 넣지 말 것. 세기는 밝기로만 말한다.
-function hrHex(hr){const t=(hr-120)/60;return t>.6?'#e37763':t>.3?'#cd4e37':'#894e43';}
+function hrHex(hr){const t=(hr-120)/60;return t>.6?'#FF5252':t>.3?'#FF0000':'#8F0000';}
 
 // ── 역지오코딩 (좌표 → 구·동 주소) ─────────────────────────────
 //  카카오맵 Geocoder로 위경도를 행정동 주소로 변환. 캐시 + 300ms 디바운스로
@@ -191,7 +191,7 @@ if(mmap){
   const gaps=gapLine(D.map.p)+(D.map.j?gapLine(D.map.j):'');
   mmap.innerHTML=(D.map.j?line(D.map.j,0.26,0.9):'')+line(D.map.p,0.6,1.3)
     +(gaps?line(gaps,0.55,1.3,'9 9'):'')
-    +'<circle id="mglow" r="62" fill="#e37763" opacity="0.22"/><circle id="mdot" r="30" fill="#e37763"/>';
+    +'<circle id="mglow" r="62" fill="#FF5252" opacity="0.22"/><circle id="mdot" r="30" fill="#FF5252"/>';
 }
 const mdot=document.getElementById('mdot');
 const mglow=document.getElementById('mglow');

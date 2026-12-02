@@ -6,16 +6,20 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=fb7d672e6b7e192410934cc088dcd5b7&libraries=services&autoload=false"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <style>
-/* ── 팔레트 : 인쇄 1도 빨강 한 색의 변주 ──
-   ★유채색은 #cd4e37 계열 하나뿐이다(H 9°). 인쇄물 잉크값과 같은 색이라 종이와 화면이 같은 말을 한다.
-   한때 amber / berry / moss / cyan / slate 다섯에 노랑까지 일곱이었다. 그게 촌스러움의 원인이었다.
-   ★다른 색상(주황 #f0a23c, 시안 #26dcff, 초록 #7fa088)을 다시 들이지 말 것.
-     세기를 바꾸고 싶으면 아래 네 단계 안에서 고른다. */
+/* ── 팔레트 : 1도 잉크 한 색의 변주 ──
+   ★2026-12-02 : 파랑 #4573F7 램프를 다시 빨강으로 되돌렸다.
+     기준색은 test.html(인쇄면 웹판)과 같은 #FF0000 으로 맞췄다. 두 화면이 같은 빨강을 쓴다.
+     네 단계는 전부 색상 0도, 밝기만 다르다 : #8F0000 / #FF0000 / #FF5252 / #FF9A9A
+     ★#FF0000 은 CMYK 색역 밖이라 종이에 그대로 안 찍힌다. 인쇄는 print/PRINT.md 의
+       #CD4E37 그대로다. 화면과 종이의 빨강이 다른 건 의도다.
+   ★유채색은 이 한 계열뿐이다. 한때 amber / berry / moss / cyan / slate 다섯에 노랑까지
+     일곱이었고 그게 촌스러움의 원인이었다. 다른 색상(주황 #f0a23c, 시안 #26dcff,
+     초록 #7fa088)을 다시 들이지 말 것. 세기는 아래 네 단계 안에서 고른다. */
 :root{
-  --red-lo:#894e43;                      /* 가라앉은 단계. 테두리, 비활성 */
-  --red:#cd4e37;                         /* 기준. print/PRINT.md 의 1도 잉크와 동일 */
-  --red-hi:#e37763;                      /* 현재 위치, 거리 (옛 amber 자리) */
-  --red-pale:#eaafa4;                    /* 제일 밝은 단계. 강조 숫자 */
+  --red-lo:#8F0000;                      /* 가라앉은 단계. 테두리, 비활성 */
+  --red:#FF0000;                         /* 기준. test.html 과 같은 값 */
+  --red-hi:#FF5252;                      /* 현재 위치, 거리 (옛 amber 자리) */
+  --red-pale:#FF9A9A;                    /* 제일 밝은 단계. 강조 숫자 */
   --mist:#ece9dd; --ink:#0a0f0c; --out:#8d8378;
   --mono:'JetBrains Mono',monospace; --serif:'Noto Serif KR',serif;
   --hr:var(--red-hi);                     /* 심박대에 따라 paik.js가 바꾼다 */
@@ -32,7 +36,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 .crt{position:absolute;inset:0;z-index:11;pointer-events:none;opacity:.55;
   background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.34) 50%);background-size:100% 3px}
 .bezel{position:absolute;inset:0;z-index:12;pointer-events:none;
-  box-shadow:inset 0 0 160px rgba(0,0,0,.85),inset 0 0 44px rgba(240,162,60,.08)}
+  box-shadow:inset 0 0 160px rgba(0,0,0,.85),inset 0 0 44px rgba(255,82,82,.08)}
 
 /* ── HUD: 기본은 물러나 있고, 만지면 올라온다 ── */
 .hud{position:absolute;inset:0;z-index:30;pointer-events:none;
