@@ -125,22 +125,30 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 #bar .fl{fill:var(--red);opacity:.14}
 
 /* ══ 01 여는 면 ══ */
-/* ★overflow:hidden 이 있어야 한다. 머리글자가 스크롤에 따라 옆으로 흘러
-     화면 밖으로 나가는데, 안 자르면 가로 스크롤바가 생긴다 */
-#s1{padding:calc(44px + 4vh) 0 0;position:relative;overflow:hidden}
-.cascade{padding:0 var(--pad);position:relative;z-index:2}
+/* ── 머리글자는 가로로 한 줄 ──
+   #s1 은 세로로 길고(높이는 JS 가 잰다), 안쪽 .pin 이 sticky 로 화면에 붙는다.
+   그 길이를 내려가는 동안 글자가 가로로 흐르고, 다 흐르면 핀이 풀려
+   다음 섹션이 평소처럼 올라온다.
+   ★#s1 자체에 overflow 를 걸지 말 것 : sticky 는 스크롤 조상 안에서 죽는다 */
+#s1{position:relative}
+#s1 .pin{position:sticky;top:0;height:100vh;overflow:hidden;
+  display:flex;flex-direction:column}
+.cascade{flex:1 1 auto;display:flex;align-items:center;
+  padding:0 var(--pad);white-space:nowrap;position:relative;z-index:2;
+  will-change:transform}
 /* ── 한 줄씩 가림막 뒤에서 올라온다 ──
    참조 : details.so 의 Walton Family Foundation. 줄이 빈 자리에서 페이드인하는 게
    아니라 제 줄 높이만큼 아래에서 올라오면서, 넘치는 부분이 잘려 보이지 않는다.
    ★.cl 이 가림막이고 안쪽 .ln 이 움직인다. 글자를 .cl 에 직접 두면 잘릴 게 없다
-   ★.ln 은 inline-block 이어야 한다. block 이면 fitCascade 의 Range 가
-     글자 폭이 아니라 블록 폭을 돌려줘서 머리글자 크기 계산이 통째로 틀어진다 */
-.cascade .cl{font-family:"Gasoek One",sans-serif;font-weight:400;
-  font-size:clamp(40px,10.6vw,168px);line-height:.96;letter-spacing:-.025em;
+   ★.ln 은 inline-block 이어야 한다. block 이면 제 줄의 글자 폭이 아니라
+     한 칸을 꽉 채운 폭이 되어 가로로 늘어선 줄 간격이 다 벌어진다 */
+.cascade .cl{flex:0 0 auto;margin-right:.16em;
+  font-family:"Gasoek One",sans-serif;font-weight:400;
+  font-size:clamp(44px,15vh,168px);line-height:.96;letter-spacing:-.025em;
   white-space:nowrap;overflow:hidden}
 .cascade .cl .ln{display:inline-block;vertical-align:top;
   transform:translateY(105%);opacity:0}
-.cascade .cl.kr{font-size:clamp(27px,7.1vw,112px);
+.cascade .cl.kr{font-size:clamp(36px,12.5vh,140px);
   letter-spacing:-.025em;line-height:1.02}
 body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwards;
   animation-delay:calc(var(--d) * 110ms)}
@@ -391,6 +399,10 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   #s3 .g2u>.cell:nth-child(even){border-top:0;padding-top:0}
   .lede .cols{column-count:1}
   .out{-webkit-text-stroke-width:1px;text-stroke-width:1px}
+  /* ★폰에서는 글자를 줄인다. 15vh 그대로 두면 한 줄이 4000px 가까이 되고
+     그만큼을 세로로 내려야 핀이 풀려서 히어로만 네다섯 화면이 된다 */
+  .cascade .cl{font-size:clamp(34px,9vh,86px)}
+  .cascade .cl.kr{font-size:clamp(30px,7.6vh,74px)}
   #peep{width:92px}
   #peep img,#peep video{height:118px}
   .pcell{height:54vh}
@@ -427,6 +439,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 
 <!-- ═══════════ 01 여는 면 ═══════════ -->
 <section id="s1">
+  <div class="pin">
   <div class="cascade">
     <div class="cl out" style="--d:0" data-k="0">MOUNTAINS</div>
     <div class="cl out" style="--d:1" data-k="1">THROUGH</div>
@@ -441,6 +454,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
     <div>SCROLL &darr;</div>
   </div>
   <div id="silo"><span class="lb">ELEVATION 18&ndash;233 M</span></div>
+  </div>
 </section>
 
 <!-- ═══════════ 02 은평둘레길 ═══════════ -->
@@ -926,51 +940,45 @@ const cls  = [...document.querySelectorAll('.cascade .cl')];
    ★scrollWidth 는 블록 폭(= 부모 폭)을 돌려줘서 비율이 늘 1 이 된다.
      Range 로 글자 자체의 폭을 재야 한다. (인쇄물 fitDisp() 와 같은 함정) */
 const casc = document.querySelector('.cascade');
-/* 각 줄의 내용을 가림막 안쪽 .ln 으로 옮긴다. fitCascade 보다 먼저 돌아야 한다 */
+/* 각 줄의 내용을 가림막 안쪽 .ln 으로 옮긴다 */
 cls.forEach(el=>{
   const ln = document.createElement('span');
   ln.className = 'ln';
   while (el.firstChild) ln.appendChild(el.firstChild);
   el.appendChild(ln);
 });
-function fitCascade(){
-  const cs = getComputedStyle(casc);
-  const box = casc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  if (box <= 0) return;
-  [cls.filter(e=>!e.classList.contains('kr')),
-   cls.filter(e=> e.classList.contains('kr'))].forEach(grp=>{
-    if (!grp.length) return;
-    let scale = Infinity;
-    grp.forEach(el=>{
-      el.style.fontSize = '100px';
-      const r = document.createRange(); r.selectNodeContents(el);
-      const w = r.getBoundingClientRect().width;
-      if (w) scale = Math.min(scale, box / w);
-    });
-    if (scale === Infinity) return;
-    const px = Math.min(100 * scale, 188);      /* 초광폭에서 터지지 않게 상한 */
-    grp.forEach(el=>{ el.style.fontSize = px.toFixed(2)+'px'; });
-  });
+/* ── 가로 흐름의 길이를 잰다 ──
+   TRAVEL 은 한 줄로 늘어선 글자가 화면 밖으로 넘치는 길이다.
+   #s1 의 높이를 100vh + TRAVEL 로 잡아두면 스크롤 1px 이 가로 1px 이 된다.
+   ★글자 크기를 화면 폭에 맞추던 fitCascade 는 없앴다. 이제 한 줄로 늘어뜨리는 게
+     목적이라 폭에 맞춰 줄이면 흐를 것이 남지 않는다 */
+const s1 = document.getElementById('s1');
+let TRAVEL = 0, OFF = [];
+function measure(){
+  s1.style.height = '';
+  /* ★오른쪽 여백을 따로 더해야 한다. scrollWidth 는 왼쪽 패딩만 품고 있어서
+     그냥 빼면 마지막 글자가 화면 오른쪽 끝에 딱 붙은 채로 끝난다 */
+  const padR = parseFloat(getComputedStyle(casc).paddingRight) || 0;
+  TRAVEL = Math.max(0, casc.scrollWidth + padR - casc.clientWidth);
+  s1.style.height = (innerHeight + TRAVEL) + 'px';
+  OFF = cls.map(el => el.offsetLeft);
+  frame();
 }
-fitCascade();
-addEventListener('resize', fitCascade);
+
 
 let queued = false;
 function frame(){
   queued = false;
   const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
   bfill.setAttribute('width', (Math.min(1, h ? y/h : 0) * VW).toFixed(1));
-  const k = innerHeight ? y / innerHeight : 0;
-  /* ★부등호를 뒤집지 말 것 : `k <` 면 맨 위에서 전부 채워진 채 시작해서
-     스크롤할수록 한 줄씩 비는, 의도와 반대인 움직임이 된다.
-     맨 위는 외곽선뿐이고, 내려갈수록 위에서부터 한 줄씩 채워진다 */
-  /* 채워지기 + 옆으로 흐르기. 아래로 내릴수록 아랫줄이 더 빨리 밀린다 */
-  const kx = Math.min(1, Math.max(0, k));
-  cls.forEach(el=>{
-    const i = +el.dataset.k;
-    el.classList.toggle('fill', k > i * 0.13 + 0.08);
-    el.style.transform = 'translate3d(' + (-kx * (9 + i * 11)).toFixed(2) + 'vw,0,0)';
-  });
+  /* 핀이 붙어 있는 동안의 진행도. 0 이면 첫 글자, 1 이면 마지막 글자 */
+  const px = TRAVEL ? Math.min(TRAVEL, Math.max(0, y - s1.offsetTop)) : 0;
+  casc.style.transform = 'translate3d(' + (-px).toFixed(1) + 'px,0,0)';
+  /* ★읽기와 쓰기를 섞지 말 것 : 매 프레임 getBoundingClientRect 를 부르면
+     방금 쓴 transform 때문에 강제로 레이아웃이 다시 돈다.
+     자리는 measure() 에서 한 번만 재두고 여기선 빼기만 한다 */
+  const gate = innerWidth * 0.62;
+  cls.forEach((el,i)=>el.classList.toggle('fill', OFF[i] - px < gate));
   const mid = y + innerHeight/2;
   let cu = 0;
   secs.forEach((s,i)=>{ if (s && s.offsetTop <= mid) cu = i; });
@@ -978,13 +986,13 @@ function frame(){
   document.body.classList.toggle('past1', cu > 0);
 }
 addEventListener('scroll', ()=>{ if (!queued){ queued = true; requestAnimationFrame(frame); } }, {passive:true});
-addEventListener('resize', frame);
+addEventListener('resize', measure);
 frame();
 /* ★서체가 온 뒤에 시작한다.
    먼저 띄우면 폴백 서체 크기로 한 번 맞춘 뒤 Gasoek One 이 와서 다시 맞추느라
    글자가 내려갔다 올라오는 게 보인다. 1.5초는 서체가 안 올 때를 위한 상한 */
 (function(){
-  const start = ()=>{ fitCascade(); requestAnimationFrame(()=>document.body.classList.add('lit')); };
+  const start = ()=>{ measure(); requestAnimationFrame(()=>document.body.classList.add('lit')); };
   if (document.fonts && document.fonts.ready)
     Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1500))]).then(start);
   else start();
