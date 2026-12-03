@@ -35,8 +35,7 @@
    ★빨강 면(背景)을 만들지 말 것 : 순수 빨강 위에 흰 본문을 올리면 같은 4.0:1 에 걸린다.
    ★cyan 을 되살리지 말 것. 유채색은 빨강 하나뿐이다.
    ══════════════════════════════════════════════════════════════ */
-/* 진단판이 읽을 수 있게 safe-area 값을 변수로 꺼내 둔다 */
-:root{--safe-probe:env(safe-area-inset-bottom, 0px);
+:root{
   --red:#FF0000;        /* 참조 사이트 실측값. 큰 글자, 선, 점 전용 */
   --paper:#FFFFFF;
   --ink:#141414;        /* 본문. 참조 사이트 실측값 */
@@ -689,29 +688,7 @@ const bfill = document.getElementById('bfill');
    주소창이 펴질 때 음수 bottom 이 제때 안 풀려 막대가 화면 밖에 남았다
    (NOE: "스크롤 올리면 사라진다"). CSS 의 bottom:0 고정만 쓴다 */
 
-/* ── 진단판 ── ?debug 로 열었을 때만. 폰에서 숫자를 눈으로 받기 위한 것 */
-if (location.search.indexOf('debug') >= 0){
-  const d = document.createElement('div');
-  d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;background:#000;'
-    + 'color:#0f0;font:11px/1.5 monospace;padding:6px 8px;white-space:pre;pointer-events:none';
-  document.body.appendChild(d);
-  const vv = window.visualViewport;
-  const tick = () => {
-    const b = document.getElementById('bar').getBoundingClientRect();
-    d.textContent =
-      'innerH ' + innerHeight + '  clientH ' + document.documentElement.clientHeight + '\n' +
-      (vv ? 'vvH ' + Math.round(vv.height) + '  vvTop ' + Math.round(vv.offsetTop) +
-            '  scale ' + vv.scale.toFixed(2) + '\n' : 'no visualViewport\n') +
-      'bar top ' + Math.round(b.top) + '  bottom ' + Math.round(b.bottom) +
-      '  h ' + Math.round(b.height) + '\n' +
-      'bar.style.bottom ' + (document.getElementById('bar').style.bottom || '(none)') +
-      '  safe ' + getComputedStyle(document.documentElement)
-        .getPropertyValue('--safe-probe') + '\n' +
-      'v=10';
-    requestAnimationFrame(tick);
-  };
-  tick();
-}
+
 
 /* ── 고도 그래프 ── */
 const plot = document.getElementById('plot');
