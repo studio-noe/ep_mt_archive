@@ -56,7 +56,9 @@ html{scroll-behavior:smooth;background:var(--red);overscroll-behavior-y:none}
      흰 바탕은 각 section 이 자기 배경으로 칠한다 */
 body{background:var(--red);color:var(--ink);min-height:100vh;
   font:400 16px/1.8 "Chiron Hei HK","Gothic A1",sans-serif;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  -webkit-font-smoothing:antialiased}
+/* ★body 에 overflow-x:hidden 을 걸지 말 것 : iOS 에서 position:fixed 가
+     스크롤을 못 따라온다. 옆으로 넘치는 건 #s1 이 제 안에서 자른다 */
 img{display:block;max-width:100%}
 section{background:var(--paper)}
 
@@ -136,15 +138,18 @@ body.past1 #nav{opacity:1;pointer-events:auto}
    1) 아이폰 홈 인디케이터 자리를 padding 으로 먹는다(safe-area-inset-bottom)
    2) 그래도 사파리 주소창이 접히고 펴지는 사이에 틈이 생긴다. ::after 로
       막대 아래쪽에 빨강을 240px 더 흘려 그 틈을 메운다 */
+/* ★2026-12-03 실측 : 띠는 이미 보이는 화면 맨 아래에 있다
+     (innerH 754 / bar bottom 754). 레이아웃은 맞고 그려지는 자리가 늦는 것이다.
+     그래서 빨강을 더 칠하는 시도가 전부 안 먹었다 : ::after / box-shadow /
+     음수 bottom / html 과 body 를 빨강으로. 칠할 자리가 문제가 아니었다.
+   ★고정 요소에 큰 box-shadow 를 달지 말 것 : iOS 가 매 프레임 다시 그려야 해서
+     스크롤을 못 따라온다. 그게 띠가 뒤에 남아 보이던 이유다.
+     대신 제 레이어로 올려(translateZ) 스크롤과 같이 움직이게 한다 */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:35;
   height:calc(42px + env(safe-area-inset-bottom, 0px));
   padding-bottom:env(safe-area-inset-bottom, 0px);
   pointer-events:none;background:var(--red);
-  /* ::after 가 안 먹는 경우를 대비한 두 번째 방어. 그림자를 아래로 400px
-     흘리면 요소 자신이 그리는 거라 의사요소보다 덜 깨진다 */
-  box-shadow:0 400px 0 0 var(--red)}
-#bar::after{content:"";position:absolute;left:0;right:0;top:100%;
-  height:400px;background:var(--red)}
+  transform:translateZ(0);will-change:transform;backface-visibility:hidden}
 #bar svg{display:block;width:100%;height:100%}
 #bar .bg{fill:none;stroke:var(--paper);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
