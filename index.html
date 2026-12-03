@@ -104,12 +104,13 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 /* 카메라 위 VHS 화면 표시. 손이 안 잡히면 PAUSE, 잡히면 TRACKING (hand.js 가 .on 을 붙인다).
    레퍼런스 codepen.io/derekjp/pen/jWNazq 의 PAUSE 를 그대로 옮겼다 :
    Press Start 2P / 흰 글자 / 초록 1px 3px, 빨강 -2px -3px 그림자 / blur 30ms / flick 50ms / jump 50ms / track 5ms.
-   원본 글자는 48px 이라 튀는 폭(jump 10px)만 글자 크기 비율대로 줄였다 */
+   원본 글자는 48px 이라 그림자 어긋남(1px 3px / -2px -3px)과 튀는 폭을 글자 크기 비율대로 줄였다.
+   ★px 그대로 11px 글자에 걸면 글자보다 그림자가 커서 빨강과 초록 글씨로 보인다(NOE 지적) */
 #osd{position:absolute;left:8px;top:7px;pointer-events:none;animation:osd-track 5ms infinite}
 #osd span{position:relative;display:block;font:400 11px/1 "Press Start 2P",monospace;color:#fff;
-  letter-spacing:.04em;filter:blur(1px);text-shadow:1px 3px green,-2px -3px red;
+  letter-spacing:.04em;filter:blur(.6px);text-shadow:.02em .06em green,-.04em -.06em red;
   animation:osd-blur 30ms infinite,osd-flick 50ms infinite,osd-jump 50ms infinite}
-@keyframes osd-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.8}}
+@keyframes osd-blur{0%{filter:blur(.6px);opacity:.8}50%{filter:blur(.6px);opacity:1}100%{filter:blur(.6px);opacity:.8}}
 @keyframes osd-flick{50%{left:2px}51%{left:0}}
 @keyframes osd-jump{30%{top:2px}31%{top:0}}
 @keyframes osd-track{
