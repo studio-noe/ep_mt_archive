@@ -151,24 +151,23 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 .intro .t em.l{--c:var(--red)}
 /* 세 줄 중 하나가 랜덤으로 한 번 서서히 밝아졌다 어두워진다. 순서는 아래 스크립트가 고른다.
    밝아지는 동안만 VHS 일시정지 화면 느낌을 약하게 얹는다.
-   참고 : codepen.io/derekjp/pen/jWNazq (30ms 블러 / 50ms 가로 떨림과 세로 튐 / 초록과 빨강 채널 그림자 / 트래킹 밀림)
-   원본보다 폭을 줄였다 : 떨림 1px / 튐 2px / 블러 .6px / 트래킹 기울기 12도 */
-/* VHS 떨림은 세 줄 모두 늘 걸려 있다. 밝아지는 줄에만 채움과 트래킹 밀림이 더해진다.
+   참고 : codepen.io/derekjp/pen/jWNazq (30ms 블러 / 초록과 빨강 채널 그림자 / 트래킹 밀림)
+   원본보다 폭을 줄였다 : 블러 .6px / 트래킹 기울기 12도 */
+/* 세 줄 모두 늘 걸려 있는 건 30ms 블러 깜빡임 하나뿐이다. 밝아지는 줄에만 채움과 트래킹 밀림이 더해진다.
+   ★50ms 떨림(left)과 튐(top)은 뺐다. 0% 키프레임이 없어 0 에서 그 값까지 매 프레임 미끄러지듯 움직여
+     글자가 계속 덜덜거렸다(NOE: "왜 덜덜거리는거야"). 레퍼런스는 그렇게 안 보인다
+   ★채널 그림자는 글자가 찼을 때만 켠다. 속이 빈 외곽선 글자에 그림자를 깔면 빨강과 초록이
+     글자 안쪽으로 비쳐 노란 셀로판지처럼 물든다(NOE 지적)
    지속 시간(--dur)은 스크립트가 매번 랜덤으로 넣는다 */
-.intro .t .l{position:relative;
-  text-shadow:.5px 1px rgba(0,128,0,.35),-1px -1px rgba(255,0,0,.35);
-  animation:vhs-blur 30ms infinite,vhs-flick 50ms infinite,vhs-jump 50ms infinite}
-.intro .t .l:nth-child(3){animation-delay:-13ms,-21ms,-34ms}
-.intro .t .l:nth-child(5){animation-delay:-7ms,-38ms,-17ms}
-.intro .t .l.on{
-  animation:vhs-blur 30ms infinite,vhs-flick 50ms infinite,vhs-jump 50ms infinite,
+.intro .t .l{position:relative;animation:vhs-blur 30ms infinite}
+.intro .t .l.on{animation:vhs-blur 30ms infinite,
     lit var(--dur,1.4s) ease-in-out,vhs-track var(--dur,1.4s) linear}
 @keyframes lit{
-  0%,100%{color:transparent;text-shadow:.5px 1px rgba(0,128,0,.35),-1px -1px rgba(255,0,0,.35)}
+  0%,100%{color:transparent;text-shadow:0 0 transparent,0 0 transparent}
+  /* 그림자는 거의 다 찼을 때만 잠깐. 반쯤 찬 글자 위로 비쳐 물들지 않게 */
+  38%,62%{text-shadow:0 0 transparent,0 0 transparent}
   50%{color:var(--c);text-shadow:1px 2px rgba(0,128,0,.55),-2px -2px rgba(255,0,0,.6)}}
 @keyframes vhs-blur{0%,100%{filter:blur(.6px);opacity:.85}50%{filter:blur(.6px);opacity:1}}
-@keyframes vhs-flick{50%{left:1px}51%{left:0}}
-@keyframes vhs-jump{30%{top:2px}31%{top:0}}
 @keyframes vhs-track{
   0%,22%,25%,63%,66%,100%{transform:none}
   23%{transform:translateX(-6px) skewX(12deg)}
