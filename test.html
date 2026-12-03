@@ -153,7 +153,7 @@ body.past1 #nav{opacity:1;pointer-events:auto}
   height:calc(42px + env(safe-area-inset-bottom, 0px));
   padding-bottom:env(safe-area-inset-bottom, 0px);
   pointer-events:none;background:var(--red);
-  transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+  will-change:transform;backface-visibility:hidden}
 /* ★이걸 지우지 말 것 (2026-12-03 에 한 번 지웠다가 되돌렸다).
    사파리 하단 툴바가 떠 있는 자리는 페이지 뷰포트 바깥이라 레이아웃이 안 닿는다.
    거기를 빨갛게 채우는 건 이 ::after 뿐이다. 띠가 제자리에 있느냐와는 다른 문제다.
@@ -688,6 +688,29 @@ document.getElementById('bar').innerHTML =
     '<path class="bg" d="'+line+'" style="opacity:1"/>' +
   '</g></svg>';
 const bfill = document.getElementById('bfill');
+
+/* ── 띠를 실제로 보이는 바닥에 붙인다 ──
+   ★bottom:0 은 레이아웃 뷰포트 기준이다. 사파리 주소창이 접히면 보이는 영역만
+     아래로 커져서(innerH 754 / clientH 714) 그 차이만큼 띠 아래로 본문이 비친다.
+   ★bottom 말고 transform 으로 옮긴다. 레이어 위에서 합성되니 스크롤을 따라오고,
+     예전처럼 띠가 스크롤에 딸려 사라지지 않는다 */
+(function(){
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const bar = document.getElementById('bar');
+  let raf = 0;
+  const place = () => {
+    raf = 0;
+    const gap = document.documentElement.clientHeight - (vv.offsetTop + vv.height);
+    const y = gap < 0 ? Math.min(200, -gap) : 0;
+    bar.style.transform = 'translate3d(0,' + y + 'px,0)';
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(place); };
+  vv.addEventListener('resize', ask);
+  vv.addEventListener('scroll', ask);
+  addEventListener('scroll', ask, {passive:true});
+  place();
+})();
 
 /* ★막대 위치를 visualViewport 로 보정하지 말 것 (2026-12-03 제거)
    주소창이 펴질 때 음수 bottom 이 제때 안 풀려 막대가 화면 밖에 남았다
