@@ -151,6 +151,12 @@ body.past1 #nav{opacity:1;pointer-events:auto}
      ★한 색만 된다. 능선의 두 톤(1 / 0.1)을 툴바 밑까지 이어 그릴 방법은 없다 */
 #floor{position:fixed;left:0;right:0;bottom:0;z-index:35;pointer-events:none;
   height:calc(4px + env(safe-area-inset-bottom, 0px));background-color:var(--red)}
+/* ★첫 화면(주소창이 펴진 상태)에선 사파리가 칠해 주지 않는다(NOE 스크린샷).
+     fixed 의 bottom:0 이 작은 뷰포트 바닥이라 툴바 뒤 화면 끝에 안 닿기 때문이다.
+     그 아래(큰 뷰포트와 작은 뷰포트의 차이만큼)를 직접 빨강으로 칠한다.
+     주소창이 접히면 이 부분은 화면 밖으로 나가고 위의 #floor 색 칠하기가 맡는다 */
+#floor::after{content:"";position:absolute;left:0;right:0;top:100%;
+  height:calc(100lvh - 100svh + 40px);background:var(--red)}
 #bar svg{display:block;width:100%;height:100%}
 #bar .bg{fill:none;stroke:var(--red);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
