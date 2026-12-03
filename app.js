@@ -212,6 +212,35 @@ function movePast(p,q){const el=document.getElementById('mpast');if(!el)return;
   el.setAttribute('d',d);}
 function moveMapDot(p){if(!mdot)return;const q=mapXY(p.lat,p.lon);movePast(p,q);
   [mdot,mglow].forEach(e=>{if(e){e.setAttribute('cx',q[0].toFixed(0));e.setAttribute('cy',q[1].toFixed(0));}});}
+// ── 기록 없는 구간 = 지도의 시선 (2026-12-03 NOE) ──
+//  능선을 끌다가 가장 가까운 컷이 FLY_GAP 보다 멀면, 컷 대신 COROS 항공 영상을 그 km 로 돌려 보여준다.
+//  예: 9.36~10.04 km 불광천. 시계가 435초 동안 GPS 를 놓쳐 컷도 선도 없는 자리다.
+//  컷을 지어내지 않는다 : PH 에 가상 컷을 넣지 않고, cur 를 -1 로 두어 "어느 컷도 아님" 상태로 둔다.
+//  위경도는 지도 선(MP)의 같은 비율 지점을 되돌려 쓴다. 심박과 시각은 기록이 없으니 비운다
+const FLY_GAP=0.25;
+let flyNear=0;
+function nearestIdx(km){let b=0,bd=1e9;PH.forEach((p,i)=>{const d=Math.abs(p.km-km);if(d<bd){bd=d;b=i;}});return [b,bd];}
+function showFly(km,near){
+  flyNear=near;cur=-1;mode='video';
+  const go=()=>{vid.playbackRate=1;vid.pause();try{vid.currentTime=flyTime(km);}catch(e){}burst=Math.max(burst,.35);};
+  if(vid.dataset.cur===FLY&&vidReady)go();
+  else{vid.dataset.cur=FLY;vidReady=false;vid.onloadeddata=()=>{vidReady=true;if(cur<0)go();};vid.onerror=()=>{};vid.src=FLY;vid.load();}
+  const f=km/RT;let m=MP[0];MP.forEach(q=>{if(Math.abs(q.f-f)<Math.abs(m.f-f))m=q;});
+  const la=MK[1]-m.y/MK[4],lo=m.x/MK[3]+MK[2];
+  [lat,lon,mkm,mhr,mele,stimeEl].forEach(e=>{if(e)e._to=null;});
+  lat.textContent=la.toFixed(5);lon.textContent=lo.toFixed(5);showAddr(la,lo);
+  mkm.innerHTML=km.toFixed(1)+'<span class="u">km</span>';mhr.textContent='\u2014';mhr.style.color='';
+  mele.innerHTML=Math.round(rEleAt(km))+'<span class="u">m</span>';
+  mtype.textContent='\u25B2 지도의 시선';pn.textContent='기록 없음';if(stimeEl)stimeEl.textContent='--:--:--';
+  const sl=document.getElementById('seqlab');if(sl)sl.textContent='기록 없음   지도의 시선';
+  moveMarker(km);
+  if(mdot){[mdot,mglow].forEach(e=>{if(e){e.setAttribute('cx',m.x.toFixed(0));e.setAttribute('cy',m.y.toFixed(0));}});}
+  const el=document.getElementById('mpast');
+  if(el){let d='',ls=-1;for(const q of MP){if(q.f>f)break;d+=(q.s!==ls?'M':'L')+q.x+','+q.y;ls=q.s;}el.setAttribute('d',d);}
+}
+// 능선 위 x 를 컷 또는 지도의 시선으로 보낸다
+function scrubTo(x,tap){const km=Math.max(0,Math.min(1,x/W))*D.total,[b,bd]=nearestIdx(km);
+  if(bd>FLY_GAP)showFly(km,b);else setPhoto(idxFromX(x,tap));}
 
 // ── 하단 고도 능선 그래프 ──────────────────────────────────────
 //  화면 아래쪽 SVG에 코스 고도 프로파일(능선)을 그리고, 각 사진 위치를
@@ -349,13 +378,13 @@ function idxFromX(x,tap){const r=Math.max(0,Math.min(1,x/W)),km=r*D.total;let b=
   if(k<0)return g[0];                    // 다른 자리에서 왔으면 묶음의 첫 컷
   return tap?g[(k+1)%g.length]:cur;}     // 같은 점을 다시 누르면 다음 컷 / 드래그 중엔 그대로
 let down=false;
-cv.addEventListener('pointerdown',e=>{down=true;setPhoto(idxFromX(e.clientX,true));moveMarker(e.clientX/W*D.total);hideHint();stopAuto();cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{if(down){setPhoto(idxFromX(e.clientX));moveMarker(e.clientX/W*D.total);}});
+cv.addEventListener('pointerdown',e=>{down=true;scrubTo(e.clientX,true);moveMarker(e.clientX/W*D.total);hideHint();stopAuto();cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(down){scrubTo(e.clientX);moveMarker(e.clientX/W*D.total);}});
 cv.addEventListener('pointerup',()=>down=false);
-addEventListener('keydown',e=>{if(e.key==='ArrowRight'){setPhoto(cur+1);hideHint();stopAuto();}if(e.key==='ArrowLeft'){setPhoto(cur-1);hideHint();stopAuto();}if(e.key==='t'||e.key==='T'){TRAIL=!TRAIL;}});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){setPhoto(cur<0?flyNear:cur+1);hideHint();stopAuto();}if(e.key==='ArrowLeft'){setPhoto(cur<0?flyNear:cur-1);hideHint();stopAuto();}if(e.key==='t'||e.key==='T'){TRAIL=!TRAIL;}});
 const hint=document.getElementById('hint');let hg=false;function hideHint(){if(!hg){hg=true;hint.style.opacity=0;}}
 let autoT=null;function stopAuto(){if(autoT){clearInterval(autoT);autoT=null;}}
-function startAuto(){autoT=setInterval(()=>setPhoto(cur>=PH.length-1?0:cur+1),3200);}
+function startAuto(){autoT=setInterval(()=>setPhoto(cur<0?flyNear:cur>=PH.length-1?0:cur+1),3200);}
 // 인트로 화면의 시작 버튼: 인트로를 숨기고 렌더 루프 가동, 첫 컷부터 자동재생 시작.
 document.getElementById('go').addEventListener('click',()=>{document.getElementById('intro').classList.add('gone');started=true;resize();setPhoto(0);startAuto();});
 resize(); // 초기 레이아웃 계산
