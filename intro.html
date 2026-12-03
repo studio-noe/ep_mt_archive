@@ -76,8 +76,9 @@ section{background:var(--paper)}
 /* 외곽선 글자. 참조 사이트의 서명이다 */
 .out{color:transparent;
   -webkit-text-stroke:1.5px var(--red);text-stroke:1.5px var(--red);
-  transition:color .45s cubic-bezier(.4,0,.2,1)}
-.out.fill{color:var(--red)}
+  /* ★채움은 시간 트랜지션이 아니라 스크롤 값(--p)이 직접 몬다.
+     트랜지션을 걸면 빠르게 넘길 때 채움이 손가락을 못 따라온다 */
+  color:color-mix(in srgb,var(--red) calc(var(--p,0)*100%),transparent)}
 .mono{font-family:"DM Mono",monospace;font-weight:500;font-size:12px;
   letter-spacing:.03em;line-height:1.9;color:var(--dim)}
 /* 셀 머리글. 빨강으로 쓰되 19px 굵게 이상을 지킨다(큰 글자 3:1) */
@@ -454,7 +455,6 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   .pcell{height:54vh}
   #map .hold{max-width:100%}
   #bar{height:calc(32px + env(safe-area-inset-bottom, 0px))}
-  .out{transition-duration:.22s}
   #cr{padding-bottom:58px}
   /* 머리글이 두 줄로 접혀 레이아웃을 밀지 않게 줄인다 */
   #top{padding:10px var(--pad)}
@@ -1045,7 +1045,12 @@ function frame(){
      폰은 화면 0.12 (약 100px) 만 내려도 여섯 줄이 다 찬다 */
   const narrow = innerWidth < 900;
   const step = narrow ? 0.022 : 0.13, base = narrow ? 0.01 : 0.08;
-  cls.forEach(el=>el.classList.toggle('fill', k > +el.dataset.k * step + base));
+  /* 줄마다 0→1 로 스크롤에 그대로 붙어 찬다. span 이 step 보다 길어 앞줄이 다 차기 전에 다음 줄이 시작한다 */
+  const span = step * 1.6;
+  cls.forEach(el=>{
+    const p = Math.min(1, Math.max(0, (k - (+el.dataset.k * step + base)) / span));
+    el.style.setProperty('--p', p.toFixed(3));
+  });
   const mid = y + innerHeight/2;
   let cu = 0;
   secs.forEach((s,i)=>{ if (s && s.offsetTop <= mid) cu = i; });
