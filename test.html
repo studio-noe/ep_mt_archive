@@ -105,14 +105,19 @@ section{background:var(--paper)}
   color:var(--red);display:block;margin-bottom:14px}
 
 /* ── 고정 머리 ── */
+/* ★머리글이 빨강인 이유 (2026-12-03) : 사파리는 위아래 툴바 자리를
+     페이지 맨 위에서 집은 색으로 칠한다. 여기가 흰색이면 바닥 툴바 자리도
+     희게 비어 보인다. 검정 진단판을 띄웠더니 위아래가 같이 까매져서 확인했다.
+     흰색으로 되돌리면 바닥도 같이 희어진다 */
 #top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;
   justify-content:space-between;align-items:center;gap:16px;
-  padding:13px var(--pad);background:var(--paper);border-bottom:var(--rule)}
+  padding:13px var(--pad);background:var(--red)}
 #top .wm{font-family:"DM Mono",monospace;font-weight:500;font-size:11px;
-  letter-spacing:.1em;color:var(--red)}
+  letter-spacing:.1em;color:var(--paper)}
 #top .to{font-family:"DM Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.03em;
-  text-decoration:none;color:var(--ink);border-bottom:1px solid var(--red);padding-bottom:2px}
-#top .to:hover{color:var(--red)}
+  text-decoration:none;color:var(--paper);border-bottom:1px solid var(--paper);
+  padding-bottom:2px}
+#top .to:hover{opacity:.72}
 
 /* ── 오른쪽 섹션 표시 ── */
 /* ★여는 면에서는 숨긴다 : 머리글자가 판면 끝까지 가므로 점이 글자 위에 얹힌다 */
