@@ -234,7 +234,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 /* ── 고도 그래프 (만질 수 있다) ── */
 #prof{position:relative;user-select:none;touch-action:pan-y;
   padding:0 var(--pad) 22px}
-#prof .plot{position:relative;height:clamp(200px,32vh,320px);cursor:crosshair}
+#prof .plot{position:relative;aspect-ratio:5/2;cursor:crosshair}
 #prof svg{display:block;width:100%;height:100%;overflow:visible}
 #prof .area{fill:var(--red);opacity:.07}
 #prof .ln{fill:none;stroke:var(--red);stroke-width:1.3;vector-effect:non-scaling-stroke}
