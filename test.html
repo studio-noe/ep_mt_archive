@@ -49,10 +49,13 @@
    본문 흰색은 body 가 자기 배경으로 칠한다.
    위로 당길 때 빨강이 비치지 않게 고무줄 스크롤은 끈다 */
 html{scroll-behavior:smooth;background:var(--red);overscroll-behavior-y:none}
-body{background:var(--paper);color:var(--ink);min-height:100vh;
+/* ★body 도 빨강(2026-12-03). html 만 빨강으로는 사파리 툴바 뒤가 안 바뀌었다.
+     흰 바탕은 각 section 이 자기 배경으로 칠한다 */
+body{background:var(--red);color:var(--ink);min-height:100vh;
   font:400 16px/1.8 "Chiron Hei HK","Gothic A1",sans-serif;
   -webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
+section{background:var(--paper)}
 
 /* ── 자간 세 단계 ──
    타이틀과 큰 숫자 -.025em / 한글 본문 -.015em / 수치와 캡션 .03em
