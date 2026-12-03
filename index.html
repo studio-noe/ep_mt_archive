@@ -176,6 +176,24 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
   64%{transform:translateX(4px) skewX(-8deg)}
   65%{transform:translateX(-3px) skewX(6deg)}}
 @media (prefers-reduced-motion:reduce){.intro .t .l{animation:none}}
+/* ── 진입 화면(Dive in 이후) 글자 전부 : Lo-Fi VHS ──
+   참고 : codepen.io/areimel/pen/ZpqbQq
+   원본은 글자를 다섯 겹(빨강 / 초록 / 파랑 / 흰색 / 흰 번짐) 복제한다. 여기 숫자는 app.js 가
+   매 컷 바꿔 쓰므로 복제 대신 text-shadow 로 같은 겹을 만든다.
+   원본 64px 기준 어긋남 7~8px 을 em 으로 옮겨(.11~.12em) 작은 HUD 글자에도 같은 비율로 걸린다.
+   맨 끝 검은 그림자는 사진 위에서 읽히라고 원래 있던 것이다 */
+:is(.ph,.tl h1,.tl .cut,.addrv,.tr .sm,.tr .big,.st,#hstatus,#glab,#coord .row,.bh,.foot span){
+  text-shadow:.12em -.03em .04em rgba(255,0,0,.55),.11em 0 .04em rgba(0,128,0,.5),
+    -.11em .06em .04em rgba(0,0,255,.5),0 0 .8em rgba(255,255,255,.35),0 1px 3px #000!important;
+  animation:lofi-blur 30ms infinite,lofi-jerk 50ms infinite,lofi-whole 2.5s infinite}
+@keyframes lofi-blur{0%{filter:blur(.5px);opacity:.8}50%{filter:blur(.5px);opacity:1}100%{filter:blur(.5px);opacity:.6}}
+@keyframes lofi-jerk{50%{translate:1px 0}51%{translate:0 0}}
+@keyframes lofi-whole{
+  0%,40%,43%,100%{transform:none}
+  41%{transform:translateX(-6px) scaleY(1.2) skewX(20deg);opacity:.8}
+  42%{transform:translateX(3px) scaleY(1.2) skewX(-40deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){
+  :is(.ph,.tl h1,.tl .cut,.addrv,.tr .sm,.tr .big,.st,#hstatus,#glab,#coord .row,.bh,.foot span){animation:none}}
 .intro .s{position:relative;color:#8d8378;max-width:30ch;line-height:1.7;margin-bottom:12px;font-size:.86rem}
 .intro .m{position:relative;color:#4a443d;font-size:.6rem;letter-spacing:.16em;margin-bottom:30px}
 .go{position:relative;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;
