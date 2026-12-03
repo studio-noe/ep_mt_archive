@@ -42,8 +42,14 @@
   --pad:clamp(18px,3.4vw,44px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--paper);color:var(--ink);
+/* ★바닥 빨강의 진짜 해법 : 루트 배경을 빨강으로 둔다.
+   iOS 사파리는 레이아웃 뷰포트 밖(접히는 주소창·툴바 뒤 틈)을 페이지 요소로
+   그리지 않고 html 배경색으로 칠한다. 그래서 #bar 를 ::after·box-shadow·
+   음수 bottom 으로 아무리 늘려도 그 틈엔 안 닿고 body 의 흰색이 비쳤다.
+   본문 흰색은 body 가 자기 배경으로 칠한다.
+   위로 당길 때 빨강이 비치지 않게 고무줄 스크롤은 끈다 */
+html{scroll-behavior:smooth;background:var(--red);overscroll-behavior-y:none}
+body{background:var(--paper);color:var(--ink);min-height:100vh;
   font:400 16px/1.8 "Chiron Hei HK","Gothic A1",sans-serif;
   -webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
@@ -652,24 +658,9 @@ document.getElementById('bar').innerHTML =
   '</g></svg>';
 const bfill = document.getElementById('bfill');
 
-/* ── 바닥 막대를 실제로 보이는 바닥에 붙인다 ──
-   ★iOS 사파리에서 position:fixed 의 bottom:0 은 레이아웃 뷰포트 기준이다.
-     주소창이 접히면 보이는 영역만 아래로 커지고 레이아웃 뷰포트는 그대로라,
-     막대가 화면 바닥에서 떠 있고 그 아래로 본문이 비친다.
-   ★scroll 에는 걸지 말 것 : 고무줄 스크롤 때마다 visualViewport 가 흔들려
-     막대가 스크롤에 딸려 내려가 사라진다. 주소창이 접히고 펴지는 건
-     resize 로 오니 그것만 본다. 값도 160px 로 묶는다 */
-(function(){
-  const vv = window.visualViewport;
-  if (!vv) return;
-  const bar = document.getElementById('bar');
-  const place = () => {
-    const gap = document.documentElement.clientHeight - (vv.offsetTop + vv.height);
-    bar.style.bottom = (gap < 0 ? Math.max(gap, -160) : 0) + 'px';
-  };
-  vv.addEventListener('resize', place);
-  place();
-})();
+/* ★막대 위치를 visualViewport 로 보정하지 말 것 (2026-12-03 제거)
+   주소창이 펴질 때 음수 bottom 이 제때 안 풀려 막대가 화면 밖에 남았다
+   (NOE: "스크롤 올리면 사라진다"). CSS 의 bottom:0 고정만 쓴다 */
 
 /* ── 고도 그래프 ── */
 const plot = document.getElementById('plot');
