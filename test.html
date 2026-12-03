@@ -1039,7 +1039,12 @@ function frame(){
        스크롤할수록 한 줄씩 비는, 의도와 반대인 움직임이 된다
      ★옆으로 밀리던 움직임은 뺐다(2026-12-02). 되살리려면 커밋 6a1ca0d 를 본다 */
   const k = innerHeight ? y / innerHeight : 0;
-  cls.forEach(el=>el.classList.toggle('fill', k > +el.dataset.k * 0.13 + 0.08));
+  /* ★폰에서는 훨씬 빨리 채운다. 데스크톱 값(줄당 0.13 화면)을 그대로 쓰면
+     히어로가 화면 위로 다 빠져나간 뒤에야 아랫줄이 채워져서 안 보인다.
+     폰은 화면 0.3 만 내려도 여섯 줄이 다 찬다 */
+  const narrow = innerWidth < 900;
+  const step = narrow ? 0.05 : 0.13, base = narrow ? 0.03 : 0.08;
+  cls.forEach(el=>el.classList.toggle('fill', k > +el.dataset.k * step + base));
   const mid = y + innerHeight/2;
   let cu = 0;
   secs.forEach((s,i)=>{ if (s && s.offsetTop <= mid) cu = i; });
