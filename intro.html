@@ -1042,9 +1042,9 @@ function frame(){
   const k = innerHeight ? y / innerHeight : 0;
   /* ★폰에서는 훨씬 빨리 채운다. 데스크톱 값(줄당 0.13 화면)을 그대로 쓰면
      히어로가 화면 위로 다 빠져나간 뒤에야 아랫줄이 채워져서 안 보인다.
-     폰은 화면 0.12 (약 100px) 만 내려도 여섯 줄이 다 찬다 */
+     폰은 화면 0.12 (약 100px) 만 내려도 여섯 줄이 다 찬다. 데스크톱도 화면 0.32 면 다 찬다 */
   const narrow = innerWidth < 900;
-  const step = narrow ? 0.022 : 0.13, base = narrow ? 0.01 : 0.08;
+  const step = narrow ? 0.022 : 0.045, base = narrow ? 0.01 : 0.02;
   /* 줄마다 0→1 로 스크롤에 그대로 붙어 찬다. span 이 step 보다 길어 앞줄이 다 차기 전에 다음 줄이 시작한다 */
   const span = step * 1.6;
   cls.forEach(el=>{
