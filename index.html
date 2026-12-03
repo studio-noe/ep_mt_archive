@@ -149,34 +149,20 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 .intro .t .l{--c:var(--mist);-webkit-text-stroke:1px var(--c);text-stroke:1px var(--c);
   font-style:normal;color:transparent;display:inline-block}
 .intro .t em.l{--c:var(--red)}
-/* 세 줄 중 하나가 랜덤으로 한 번 서서히 밝아졌다 어두워진다. 순서는 아래 스크립트가 고른다.
-   밝아지는 동안만 VHS 일시정지 화면 느낌을 약하게 얹는다.
-   참고 : codepen.io/derekjp/pen/jWNazq (30ms 블러 / 초록과 빨강 채널 그림자 / 트래킹 밀림)
-   원본보다 폭을 줄였다 : 블러 .6px / 트래킹 기울기 12도 */
-/* 세 줄 모두 늘 걸려 있는 건 30ms 블러 깜빡임 하나뿐이다. 밝아지는 줄에만 채움과 트래킹 밀림이 더해진다.
-   ★50ms 떨림(left)과 튐(top)은 뺐다. 0% 키프레임이 없어 0 에서 그 값까지 매 프레임 미끄러지듯 움직여
-     글자가 계속 덜덜거렸다(NOE: "왜 덜덜거리는거야"). 레퍼런스는 그렇게 안 보인다
-   ★채널 그림자는 글자가 찼을 때만 켠다. 속이 빈 외곽선 글자에 그림자를 깔면 빨강과 초록이
-     글자 안쪽으로 비쳐 노란 셀로판지처럼 물든다(NOE 지적)
-   지속 시간(--dur)은 스크립트가 매번 랜덤으로 넣는다 */
-.intro .t .l{position:relative;animation:vhs-blur 30ms infinite}
-.intro .t .l.on{animation:vhs-blur 30ms infinite,
-    lit var(--dur,1.4s) ease-in-out,vhs-track var(--dur,1.4s) linear}
-@keyframes lit{
-  0%,100%{color:transparent;text-shadow:0 0 transparent,0 0 transparent}
-  /* 그림자는 거의 다 찼을 때만 잠깐. 반쯤 찬 글자 위로 비쳐 물들지 않게 */
-  38%,62%{text-shadow:0 0 transparent,0 0 transparent}
-  50%{color:var(--c);text-shadow:1px 3px rgba(0,128,0,.6),-2px -3px rgba(255,0,0,.65),0 0 .35em var(--c)}
-  /* 레퍼런스의 포인트인 번짐 : 켜지는 순간 글자 전체가 3px 까지 흐려졌다 돌아온다 */
-  0%,100%{filter:blur(1px)}
-  50%{filter:blur(3px)}}
+/* 세 줄은 늘 채워져 있다. 레퍼런스(codepen.io/derekjp/pen/jWNazq)처럼
+   - 늘 : 1px 블러 깜빡임 + 초록과 빨강 채널 그림자
+   - 가끔 : 한 줄 또는 두 줄이 왼쪽으로 확 튀었다 돌아온다 (레퍼런스의 track)
+   어느 줄 / 몇 줄 / 얼마나 / 언제 튈지는 아래 스크립트가 매번 랜덤으로 고른다(--dur, --dx) */
+.intro .t .l{position:relative;color:var(--c);
+  text-shadow:1px 3px rgba(0,128,0,.6),-2px -3px rgba(255,0,0,.65);
+  animation:vhs-blur 30ms infinite}
+.intro .t .l.jump{animation:vhs-blur 30ms infinite,vhs-jump var(--dur,.25s) steps(1,end)}
 @keyframes vhs-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.7}}
-@keyframes vhs-track{
-  0%,22%,25%,63%,66%,100%{transform:none}
-  23%{transform:translateX(-6px) skewX(12deg)}
-  24%{transform:translateX(5px) skewX(-10deg)}
-  64%{transform:translateX(4px) skewX(-8deg)}
-  65%{transform:translateX(-3px) skewX(6deg)}}
+@keyframes vhs-jump{
+  0%,100%{transform:none}
+  20%{transform:translateX(calc(var(--dx,24px) * -1)) scaleY(1.15) skewX(20deg);opacity:.8}
+  45%{transform:translateX(calc(var(--dx,24px) * .5)) scaleY(1.15) skewX(-35deg);opacity:.8}
+  70%{transform:translateX(calc(var(--dx,24px) * -.25)) skewX(8deg)}}
 @media (prefers-reduced-motion:reduce){.intro .t .l{animation:none}}
 /* ── 진입 화면(Dive in 이후) 글자 전부 : Lo-Fi VHS ──
    참고 : codepen.io/areimel/pen/ZpqbQq
@@ -289,22 +275,24 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     <div class="idim"></div>
     <div class="t"><span class="l">Eunpyeong</span><br><span class="l">Mountain</span><br><em class="l">Archive</em></div>
     <script>
-    /* 타이틀 세 줄 중 하나를 랜덤으로 밝힌다. 순서 / 지속 / 쉬는 시간 셋 다 매번 랜덤.
-       지속 0.35~1.1초, 다음 줄까지 쉬는 시간 0.08~0.9초. 같은 줄이 다시 나올 수도 있다 */
+    /* 타이틀 세 줄 중 한두 줄을 랜덤으로 왼쪽으로 튀게 한다.
+       줄 수 1~2 / 튀는 시간 0.15~0.35초 / 폭 10~48px / 다음까지 쉬는 시간 0.3~2.2초 */
     (()=>{
       const ls=[...document.querySelectorAll('.intro .t .l')];
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const r=(a,b)=>a+Math.random()*(b-a);
       const next=()=>{
-        const e=ls[Math.floor(Math.random()*ls.length)];
-        e.style.setProperty('--dur', r(.35,1.1).toFixed(2)+'s');
-        void e.offsetWidth; e.classList.add('on');
+        const pick=ls.slice().sort(()=>Math.random()-.5).slice(0, Math.random()<.35?2:1);
+        let longest=0;
+        pick.forEach(e=>{
+          const d=r(.15,.35); longest=Math.max(longest,d);
+          e.style.setProperty('--dur', d.toFixed(2)+'s');
+          e.style.setProperty('--dx', Math.round(r(10,48))+'px');
+          e.classList.remove('jump'); void e.offsetWidth; e.classList.add('jump');
+          setTimeout(()=>e.classList.remove('jump'), d*1000);
+        });
+        setTimeout(next, longest*1000 + r(300,2200));
       };
-      ls.forEach(e=>e.addEventListener('animationend',ev=>{
-        if (ev.animationName!=='lit') return;
-        e.classList.remove('on');
-        setTimeout(next, r(80,900));
-      }));
       next();
     })();
     </script>
