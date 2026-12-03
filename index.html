@@ -166,8 +166,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
   0%,100%{color:transparent;text-shadow:0 0 transparent,0 0 transparent}
   /* 그림자는 거의 다 찼을 때만 잠깐. 반쯤 찬 글자 위로 비쳐 물들지 않게 */
   38%,62%{text-shadow:0 0 transparent,0 0 transparent}
-  50%{color:var(--c);text-shadow:1px 2px rgba(0,128,0,.55),-2px -2px rgba(255,0,0,.6)}}
-@keyframes vhs-blur{0%,100%{filter:blur(.6px);opacity:.85}50%{filter:blur(.6px);opacity:1}}
+  50%{color:var(--c);text-shadow:1px 3px rgba(0,128,0,.6),-2px -3px rgba(255,0,0,.65),0 0 .35em var(--c)}
+  /* 레퍼런스의 포인트인 번짐 : 켜지는 순간 글자 전체가 3px 까지 흐려졌다 돌아온다 */
+  0%,100%{filter:blur(1px)}
+  50%{filter:blur(3px)}}
+@keyframes vhs-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.7}}
 @keyframes vhs-track{
   0%,22%,25%,63%,66%,100%{transform:none}
   23%{transform:translateX(-6px) skewX(12deg)}
@@ -287,20 +290,20 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     <div class="t"><span class="l">Eunpyeong</span><br><span class="l">Mountain</span><br><em class="l">Archive</em></div>
     <script>
     /* 타이틀 세 줄 중 하나를 랜덤으로 밝힌다. 순서 / 지속 / 쉬는 시간 셋 다 매번 랜덤.
-       지속 0.6~2.6초, 다음 줄까지 쉬는 시간 0~1.8초. 같은 줄이 다시 나올 수도 있다 */
+       지속 0.35~1.1초, 다음 줄까지 쉬는 시간 0.08~0.9초. 같은 줄이 다시 나올 수도 있다 */
     (()=>{
       const ls=[...document.querySelectorAll('.intro .t .l')];
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const r=(a,b)=>a+Math.random()*(b-a);
       const next=()=>{
         const e=ls[Math.floor(Math.random()*ls.length)];
-        e.style.setProperty('--dur', r(.6,2.6).toFixed(2)+'s');
+        e.style.setProperty('--dur', r(.35,1.1).toFixed(2)+'s');
         void e.offsetWidth; e.classList.add('on');
       };
       ls.forEach(e=>e.addEventListener('animationend',ev=>{
         if (ev.animationName!=='lit') return;
         e.classList.remove('on');
-        setTimeout(next, r(0,1800));
+        setTimeout(next, r(80,900));
       }));
       next();
     })();
