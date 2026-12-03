@@ -79,10 +79,12 @@ setPhoto=function(i){
   // ★path 가 둘이다 — 앞이 7월 보조선, 뒤가 10월 본선.
   //   querySelector 하나만 잡으면 10월 선이 미니맵 굵기(1.3px)로 남는다.
   const mps=document.querySelectorAll('#mmap path');
+  // ★#mpast(지나온 길 덧그림)는 따로 잡는다. 지나온 길은 밝게, 나머지 본선은 한 단계 눌러 대비를 만든다
   mps.forEach((mp,i)=>{
+    if(mp.id==='mpast'){mp.setAttribute('stroke-width','1.1');mp.setAttribute('opacity','1');mp.setAttribute('stroke','#ece9dd');return;}
     const july=mps.length>1&&i===0;
     mp.setAttribute('stroke-width',july?'0.5':'0.75');   // non-scaling-stroke라 단위는 px
-    mp.setAttribute('opacity',july?'0.3':'0.85');
+    mp.setAttribute('opacity',july?'0.3':'0.5');
     mp.setAttribute('stroke','#ece9dd');
   });
   if(typeof mdot!=='undefined'&&mdot)mdot.setAttribute('r','13');

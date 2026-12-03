@@ -191,11 +191,26 @@ if(mmap){
   const gaps=gapLine(D.map.p)+(D.map.j?gapLine(D.map.j):'');
   mmap.innerHTML=(D.map.j?line(D.map.j,0.26,0.9):'')+line(D.map.p,0.6,1.3)
     +(gaps?line(gaps,0.55,1.3,'9 9'):'')
+    +line('',1,1.6).replace('<path','<path id="mpast"')
     +'<circle id="mglow" r="62" fill="#FF5252" opacity="0.22"/><circle id="mdot" r="30" fill="#FF5252"/>';
 }
 const mdot=document.getElementById('mdot');
 const mglow=document.getElementById('mglow');
-function moveMapDot(p){if(!mdot)return;const q=mapXY(p.lat,p.lon);
+// ── 지나온 길(10월 본선의 0 ~ 현재 컷)을 더 밝게 덧그린다 ──
+//  지도 선엔 km 가 없어서 선 길이로 비율을 잡는다. 은둘길은 닫힌 고리라 시작과 끝이 붙어 있으므로
+//  비율 근처(±8%) 점들 중에서 현재 컷 좌표에 가장 가까운 점까지 자른다. 그래야 선 끝이 점에 닿는다
+//  GPS 가 튀어 끊긴 자리(M)는 그대로 끊어 둔다
+const MP=(()=>{const seg=D.map.p.split('M').filter(t=>t.trim())
+    .map(t=>t.trim().split('L').filter(Boolean).map(q=>q.split(',').map(Number)));
+  const pts=[];let L=0;
+  seg.forEach((sg,si)=>sg.forEach((q,k)=>{if(k)L+=Math.hypot(q[0]-sg[k-1][0],q[1]-sg[k-1][1]);pts.push({x:q[0],y:q[1],s:si,c:L});}));
+  pts.forEach(q=>q.f=L?q.c/L:0);return pts;})();
+function movePast(p,q){const el=document.getElementById('mpast');if(!el)return;
+  const f=p.km/RT;let bi=0,bd=Infinity;
+  MP.forEach((m,i)=>{if(Math.abs(m.f-f)>0.08)return;const d=Math.hypot(m.x-q[0],m.y-q[1]);if(d<bd){bd=d;bi=i;}});
+  let d='',ls=-1;for(let i=0;i<=bi;i++){const m=MP[i];d+=(m.s!==ls?'M':'L')+m.x+','+m.y;ls=m.s;}
+  el.setAttribute('d',d);}
+function moveMapDot(p){if(!mdot)return;const q=mapXY(p.lat,p.lon);movePast(p,q);
   [mdot,mglow].forEach(e=>{if(e){e.setAttribute('cx',q[0].toFixed(0));e.setAttribute('cy',q[1].toFixed(0));}});}
 
 // ── 하단 고도 능선 그래프 ──────────────────────────────────────
