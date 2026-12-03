@@ -133,23 +133,23 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 /* ── 바닥 능선 진행 막대 ──
    스크롤한 분량을 능선 모양으로 채운다. 숫자는 붙이지 않는다 :
    스크롤 위치는 거리가 아니다. 실제 km 는 02 셀의 고도 그래프에서만 말한다. */
-/* ★바탕을 빨강으로 둔다. 흰 바탕이면 본문과 같은 색이라 띠가 어디서
-     시작하는지 안 보인다. 색이 뒤집혔으니 능선과 채움도 흰색이어야 한다 */
+/* 바탕은 투명(2026-12-03 NOE). 능선과 채움은 빨강, 지나온 만큼은 불투명 1.
+   ★바탕이 투명이라 사파리 아래 툴바는 더 이상 빨강으로 물들지 않는다 */
 /* ★툴바 밑 바닥색은 사파리가 이 띠의 background-color 를 읽어 칠한다.
      조건 : 화면 바닥에서 3px 안 / 폭 80% 이상 / 높이 3px 이상 / position:fixed.
      theme-color 는 사파리 26 이 안 본다. ::after 와 box-shadow 도 안 본다.
    ★화면 가장자리에 닿는 다른 고정 요소가 있으면 색이 충돌해 투명해진다.
      opacity:0 으로 숨긴 것도 포함이다. 그런 건 display:none 으로 뺄 것 (#lb 참고) */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:35;
-  height:calc(42px + env(safe-area-inset-bottom, 0px));
+  height:calc(100px + env(safe-area-inset-bottom, 0px));
   padding-bottom:env(safe-area-inset-bottom, 0px);
-  pointer-events:none;background:var(--red)}
+  pointer-events:none;background:transparent}
 #bar svg{display:block;width:100%;height:100%}
-#bar .bg{fill:none;stroke:var(--paper);stroke-width:1;opacity:.5;
+#bar .bg{fill:none;stroke:var(--red);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
 /* 능선 전체는 흐리게 깔아두고, 지나온 만큼만 그 위에 더 진하게 덮는다 */
-#bar .fl{fill:var(--paper);opacity:.1}
-#bar g .fl{opacity:.26}
+#bar .fl{fill:var(--red);opacity:.1}
+#bar g .fl{opacity:1}
 
 /* ══ 01 여는 면 ══ */
 /* ── 여는 면 ──
@@ -165,7 +165,7 @@ body.past1 #nav{opacity:1;pointer-events:auto}
      svh/dvh 면 작은 뷰포트까지만이라 그 아래로 01 / COURSE 가 올라온다 */
   min-height:100vh;min-height:100lvh;display:flex;flex-direction:column;
   /* 주소창 + 홈 인디케이터 + 바닥 막대(#bar) 만큼 비운다 */
-  padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 60px)}
+  padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 118px)}
 #s1 .meta{margin-top:auto}
 /* ── 배경 영상 ──
    COROS 플라이오버(web/flyover.mp4). 밝은 위성 영상이라 그대로 깔면 글자를 먹는다.
@@ -394,7 +394,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 .guide b{color:var(--red);font-weight:700}
 .note{margin-top:16px;font:500 11px/1.8 "DM Mono",monospace;
   color:var(--dim);letter-spacing:.03em}
-#cr{display:flex;flex-wrap:wrap;gap:8px 34px;padding:18px var(--pad) 70px;
+#cr{display:flex;flex-wrap:wrap;gap:8px 34px;padding:18px var(--pad) 128px;
   font:500 11px "DM Mono",monospace;color:var(--dim);letter-spacing:.03em}
 
 /* ── 드러나기 ── */
@@ -454,8 +454,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   #peep img,#peep video{height:118px}
   .pcell{height:54vh}
   #map .hold{max-width:100%}
-  #bar{height:calc(32px + env(safe-area-inset-bottom, 0px))}
-  #cr{padding-bottom:58px}
+  #cr{padding-bottom:118px}
   /* 머리글이 두 줄로 접혀 레이아웃을 밀지 않게 줄인다 */
   #top{padding:10px var(--pad)}
   #top .wm{font-size:9px;letter-spacing:.1em}
