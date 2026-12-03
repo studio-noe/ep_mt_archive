@@ -149,20 +149,24 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 .intro .t .l{--c:var(--mist);-webkit-text-stroke:1px var(--c);text-stroke:1px var(--c);
   font-style:normal;color:transparent;display:inline-block}
 .intro .t em.l{--c:var(--red)}
-/* 세 줄은 늘 채워져 있다. 레퍼런스(codepen.io/derekjp/pen/jWNazq)처럼
-   - 늘 : 1px 블러 깜빡임 + 초록과 빨강 채널 그림자
-   - 가끔 : 한 줄 또는 두 줄이 왼쪽으로 확 튀었다 돌아온다 (레퍼런스의 track)
-   어느 줄 / 몇 줄 / 얼마나 / 언제 튈지는 아래 스크립트가 매번 랜덤으로 고른다(--dur, --dx) */
+/* 세 줄은 늘 채워져 있다. 움직임은 레퍼런스(codepen.io/derekjp/pen/jWNazq) 값을 그대로 쓴다.
+   - blur 30ms : 1px 블러에 투명도 .8 / 1 / .7 깜빡임
+   - track 5ms : 40~43% 에서 왼쪽 -100px skew 50도, 오른쪽 100px skew -80도로 튀었다 돌아온다.
+     5ms 주기라 화면 프레임과 어긋나 가끔 한 프레임만 튄다. 그게 레퍼런스의 튀는 맛이다
+   ★줄마다 주기를 살짝 달리 해서 튀는 줄이 랜덤이 된다. 두 줄이 같이 튈 때도 있다
+   ★원본 transform 은 scale 다음 skew 를 또 써서 scale 이 지워진다. 실제로 보이는 skew 만 옮겼다
+   ★튀는 걸 스크립트로 흉내 냈다가 엉덩이 춤처럼 됐다. 되살리지 말 것 */
 .intro .t .l{position:relative;color:var(--c);
-  text-shadow:1px 3px rgba(0,128,0,.6),-2px -3px rgba(255,0,0,.65);
-  animation:vhs-blur 30ms infinite}
-.intro .t .l.jump{animation:vhs-blur 30ms infinite,vhs-jump var(--dur,.25s) steps(1,end)}
-@keyframes vhs-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.7}}
-@keyframes vhs-jump{
-  0%,100%{transform:none}
-  20%{transform:translateX(calc(var(--dx,24px) * -1)) scaleY(1.15) skewX(20deg);opacity:.8}
-  45%{transform:translateX(calc(var(--dx,24px) * .5)) scaleY(1.15) skewX(-35deg);opacity:.8}
-  70%{transform:translateX(calc(var(--dx,24px) * -.25)) skewX(8deg)}}
+  text-shadow:1px 3px green,-2px -3px red;
+  animation:vhs-blur 30ms infinite,vhs-track 5ms infinite}
+.intro .t .l:nth-child(3){animation-duration:30ms,5.3ms}
+.intro .t .l:nth-child(5){animation-duration:30ms,4.7ms}
+@keyframes vhs-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.8}}
+@keyframes vhs-track{
+  40%{opacity:1;top:0;left:0;transform:skew(0,0)}
+  41%{opacity:.8;top:0;left:-100px;transform:skew(50deg,0)}
+  42%{opacity:.8;top:0;left:100px;transform:skew(-80deg,0)}
+  43%{opacity:1;top:0;left:0;transform:skew(0,0)}}
 @media (prefers-reduced-motion:reduce){.intro .t .l{animation:none}}
 /* ── 진입 화면(Dive in 이후) 글자 전부 : Lo-Fi VHS ──
    참고 : codepen.io/areimel/pen/ZpqbQq
@@ -274,28 +278,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     <video class="ibg" id="ibg" muted loop playsinline autoplay preload="auto" src="web/flyover.mp4"></video>
     <div class="idim"></div>
     <div class="t"><span class="l">Eunpyeong</span><br><span class="l">Mountain</span><br><em class="l">Archive</em></div>
-    <script>
-    /* 타이틀 세 줄 중 한두 줄을 랜덤으로 왼쪽으로 튀게 한다.
-       줄 수 1~2 / 튀는 시간 0.15~0.35초 / 폭 10~48px / 다음까지 쉬는 시간 0.3~2.2초 */
-    (()=>{
-      const ls=[...document.querySelectorAll('.intro .t .l')];
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const r=(a,b)=>a+Math.random()*(b-a);
-      const next=()=>{
-        const pick=ls.slice().sort(()=>Math.random()-.5).slice(0, Math.random()<.35?2:1);
-        let longest=0;
-        pick.forEach(e=>{
-          const d=r(.15,.35); longest=Math.max(longest,d);
-          e.style.setProperty('--dur', d.toFixed(2)+'s');
-          e.style.setProperty('--dx', Math.round(r(10,48))+'px');
-          e.classList.remove('jump'); void e.offsetWidth; e.classList.add('jump');
-          setTimeout(()=>e.classList.remove('jump'), d*1000);
-        });
-        setTimeout(next, longest*1000 + r(300,2200));
-      };
-      next();
-    })();
-    </script>
     <div class="s">Mountain through <br> a trail runner's eyes</div>
     <div class="m">은평둘레길 / 21.25KM / 사진 147 / 영상 72</div>
     <button class="go" id="go">Dive in →</button>
