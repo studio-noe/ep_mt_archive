@@ -454,6 +454,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   .pcell{height:54vh}
   #map .hold{max-width:100%}
   #bar{height:calc(32px + env(safe-area-inset-bottom, 0px))}
+  .out{transition-duration:.22s}
   #cr{padding-bottom:58px}
   /* 머리글이 두 줄로 접혀 레이아웃을 밀지 않게 줄인다 */
   #top{padding:10px var(--pad)}
@@ -1041,9 +1042,9 @@ function frame(){
   const k = innerHeight ? y / innerHeight : 0;
   /* ★폰에서는 훨씬 빨리 채운다. 데스크톱 값(줄당 0.13 화면)을 그대로 쓰면
      히어로가 화면 위로 다 빠져나간 뒤에야 아랫줄이 채워져서 안 보인다.
-     폰은 화면 0.3 만 내려도 여섯 줄이 다 찬다 */
+     폰은 화면 0.12 (약 100px) 만 내려도 여섯 줄이 다 찬다 */
   const narrow = innerWidth < 900;
-  const step = narrow ? 0.05 : 0.13, base = narrow ? 0.03 : 0.08;
+  const step = narrow ? 0.022 : 0.13, base = narrow ? 0.01 : 0.08;
   cls.forEach(el=>el.classList.toggle('fill', k > +el.dataset.k * step + base));
   const mid = y + innerHeight/2;
   let cu = 0;
