@@ -214,22 +214,17 @@ function buildRidge(){
   // 공백 구간 밴드(슬레이트) — 기록이 끊긴 곳을 능선 위에 표시
   let band='';if(D.gap){const gx=rX(D.gap[0]),gw=rX(D.gap[1])-gx;
     band='<rect x="'+gx.toFixed(1)+'" y="0" width="'+gw.toFixed(1)+'" height="100" fill="rgba(141,131,120,.13)"/>';}
-  // 컷 점: 사진/영상 = 심박색 채움(몸의 기록), 플라이오버 = 속 빈 원(지도의 시선)
-  const drawn={};
-  let dots=PH.map((p,i)=>{
-    if(drawn[p.km])return '';drawn[p.km]=1;            // 겹친 컷은 점 하나로 병합
-    const cx=rX(p.km).toFixed(1),cy=rY(rEleAt(p.km)).toFixed(1),g=stackOf(i);
-    if(p.t==='f')return '<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="none" stroke="#8d8378" stroke-width="1.4" opacity="0.85"/>';
-    const c=hrHex(p.hr),r=g.some(j=>PH[j].t==='v')?3.2:2.4;   // 묶음에 영상이 있으면 영상 크기로
-    const ring=g.length>1                                      // 여러 컷이 겹친 자리는 테두리를 둘러 표시
-      ?'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+2.4)+'" fill="none" stroke="'+c+'" stroke-width="1" opacity="0.45"/>':'';
-    // 촬영일 구분: 10월(본촬영)=원, 7월(답사)=마름모, 한 자리에 둘 다면 마름모 테두리 안에 원
-    const days=new Set(g.map(j=>PH[j].d)),dia=(rr,f,st)=>'<rect x="'+(cx-rr)+'" y="'+(cy-rr)+'" width="'+(rr*2)+'" height="'+(rr*2)+'" transform="rotate(45 '+cx+' '+cy+')" fill="'+f+'" '+st+'/>';
-    if(days.has(7)&&days.has(10))return ring+dia(r+1.2,'none','stroke="'+c+'" stroke-width="1.1" opacity="0.75"')+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.7)+'" fill="'+c+'" opacity="0.9"/>';
-    if(days.has(7))return ring+dia(r*0.92,c,'opacity="0.9"');
-    return ring+'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+c+'" opacity="0.9"/>';
-  }).join('');
-  rdg.innerHTML=band+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="2.2" opacity="0.85" vector-effect="non-scaling-stroke"/>'+dots;}
+  // 컷은 능선 위 점이 아니라 맨 아래 한 줄 바코드(레일)로 내린다(2026-12-03 NOE, 샘플 B).
+  //  능선은 선만 깨끗하게 둔다. 눈금 진하기 = 심박, 고심박(t>.6)만 빨강.
+  //  ★점으로 되돌리지 말 것 : viewBox 를 preserveAspectRatio none 으로 늘려 그려서 폰에선 원이 찌그러졌다.
+  //    눈금은 non-scaling-stroke 세로선이라 어느 폭에서도 1px 그대로다.
+  //  같은 km 에 겹친 컷은 눈금 하나로 합치고 그중 가장 높은 심박을 쓴다
+  const best={};
+  PH.forEach(p=>{if(p.t!=='f'&&(!(p.km in best)||p.hr>best[p.km]))best[p.km]=p.hr;});
+  const rail='<line x1="0" x2="1000" y1="99.5" y2="99.5" stroke="#8d8378" stroke-width=".5" opacity=".6" vector-effect="non-scaling-stroke"/>'+
+    Object.keys(best).map(km=>{const t=Math.max(0,Math.min(1,(best[km]-120)/60)),x=rX(+km).toFixed(1);
+      return '<line x1="'+x+'" x2="'+x+'" y1="91" y2="99" stroke="'+(t>.6?'#FF0000':'#ece9dd')+'" stroke-width="1" opacity="'+(.25+t*.75).toFixed(2)+'" vector-effect="non-scaling-stroke"/>';}).join('');
+  rdg.innerHTML=band+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="1.2" opacity="0.9" vector-effect="non-scaling-stroke"/>'+rail;}
 function moveMarker(km){if(!rmarker)return;rmarker.style.left=(km/D.total*W)+'px';}
 buildRidge();
 
