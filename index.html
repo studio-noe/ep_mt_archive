@@ -153,11 +153,18 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
    밝아지는 동안만 VHS 일시정지 화면 느낌을 약하게 얹는다.
    참고 : codepen.io/derekjp/pen/jWNazq (30ms 블러 / 50ms 가로 떨림과 세로 튐 / 초록과 빨강 채널 그림자 / 트래킹 밀림)
    원본보다 폭을 줄였다 : 떨림 1px / 튐 2px / 블러 .6px / 트래킹 기울기 12도 */
-.intro .t .l.on{position:relative;
-  animation:lit 1.4s ease-in-out,vhs-blur 30ms infinite,vhs-flick 50ms infinite,
-    vhs-jump 50ms infinite,vhs-track 1.4s linear}
+/* VHS 떨림은 세 줄 모두 늘 걸려 있다. 밝아지는 줄에만 채움과 트래킹 밀림이 더해진다.
+   지속 시간(--dur)은 스크립트가 매번 랜덤으로 넣는다 */
+.intro .t .l{position:relative;
+  text-shadow:.5px 1px rgba(0,128,0,.35),-1px -1px rgba(255,0,0,.35);
+  animation:vhs-blur 30ms infinite,vhs-flick 50ms infinite,vhs-jump 50ms infinite}
+.intro .t .l:nth-child(3){animation-delay:-13ms,-21ms,-34ms}
+.intro .t .l:nth-child(5){animation-delay:-7ms,-38ms,-17ms}
+.intro .t .l.on{
+  animation:vhs-blur 30ms infinite,vhs-flick 50ms infinite,vhs-jump 50ms infinite,
+    lit var(--dur,1.4s) ease-in-out,vhs-track var(--dur,1.4s) linear}
 @keyframes lit{
-  0%,100%{color:transparent;text-shadow:0 0 transparent,0 0 transparent}
+  0%,100%{color:transparent;text-shadow:.5px 1px rgba(0,128,0,.35),-1px -1px rgba(255,0,0,.35)}
   50%{color:var(--c);text-shadow:1px 2px rgba(0,128,0,.55),-2px -2px rgba(255,0,0,.6)}}
 @keyframes vhs-blur{0%,100%{filter:blur(.6px);opacity:.85}50%{filter:blur(.6px);opacity:1}}
 @keyframes vhs-flick{50%{left:1px}51%{left:0}}
@@ -262,18 +269,21 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     <div class="idim"></div>
     <div class="t"><span class="l">Eunpyeong</span><br><span class="l">Mountain</span><br><em class="l">Archive</em></div>
     <script>
-    /* 타이틀 세 줄을 랜덤 순서로 한 줄씩 밝힌다. 같은 줄이 연달아 나오지 않게 한다 */
+    /* 타이틀 세 줄 중 하나를 랜덤으로 밝힌다. 순서 / 지속 / 쉬는 시간 셋 다 매번 랜덤.
+       지속 0.6~2.6초, 다음 줄까지 쉬는 시간 0~1.8초. 같은 줄이 다시 나올 수도 있다 */
     (()=>{
       const ls=[...document.querySelectorAll('.intro .t .l')];
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      let last=-1;
+      const r=(a,b)=>a+Math.random()*(b-a);
       const next=()=>{
-        let i; do i=Math.floor(Math.random()*ls.length); while(i===last);
-        last=i; ls[i].classList.add('on');
+        const e=ls[Math.floor(Math.random()*ls.length)];
+        e.style.setProperty('--dur', r(.6,2.6).toFixed(2)+'s');
+        void e.offsetWidth; e.classList.add('on');
       };
       ls.forEach(e=>e.addEventListener('animationend',ev=>{
         if (ev.animationName!=='lit') return;
-        e.classList.remove('on'); next();
+        e.classList.remove('on');
+        setTimeout(next, r(0,1800));
       }));
       next();
     })();
