@@ -143,7 +143,14 @@ body.past1 #nav{opacity:1;pointer-events:auto}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:35;
   height:calc(100px + env(safe-area-inset-bottom, 0px));
   padding-bottom:env(safe-area-inset-bottom, 0px);
-  pointer-events:none;background:transparent}
+  pointer-events:none;background-color:transparent;
+  /* ★능선 아래 바닥(홈 인디케이터와 툴바 뒤, safe-area 패딩)을 능선 채움과 같은 색으로 잇는다.
+     배경을 투명으로 둔 뒤 이 자리가 비어 아래 본문이 비쳤다(NOE: "또 밑에 빈다").
+     왼쪽 지나온 만큼(--pr)은 빨강 1, 나머지는 빨강 0.1. --pr 은 frame() 이 넣는다 */
+  background-image:linear-gradient(to right,var(--red) var(--pr,0%),
+    color-mix(in srgb,var(--red) 10%,transparent) var(--pr,0%));
+  background-repeat:no-repeat;background-position:bottom;
+  background-size:100% env(safe-area-inset-bottom, 0px)}
 #bar svg{display:block;width:100%;height:100%}
 #bar .bg{fill:none;stroke:var(--red);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
@@ -676,7 +683,7 @@ document.getElementById('bar').innerHTML =
     '<path class="fl" d="'+line+' L'+VW+','+VH+' L0,'+VH+' Z"/>' +
     '<path class="bg" d="'+line+'" style="opacity:1"/>' +
   '</g></svg>';
-const bfill = document.getElementById('bfill');
+const bfill = document.getElementById('bfill'), bar = document.getElementById('bar');
 
 /* ★막대 위치를 visualViewport 로 보정하지 말 것 (2026-12-03 제거)
    주소창이 펴질 때 음수 bottom 이 제때 안 풀려 막대가 화면 밖에 남았다
@@ -1033,7 +1040,9 @@ let queued = false;
 function frame(){
   queued = false;
   const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
-  bfill.setAttribute('width', (Math.min(1, h ? y/h : 0) * VW).toFixed(1));
+  const pr = Math.min(1, h ? y/h : 0);
+  bfill.setAttribute('width', (pr * VW).toFixed(1));
+  bar.style.setProperty('--pr', (pr*100).toFixed(2)+'%');
   /* 내려갈수록 위에서부터 한 줄씩 채워진다.
      ★부등호를 뒤집지 말 것 : `k <` 면 맨 위에서 전부 채워진 채 시작해서
        스크롤할수록 한 줄씩 비는, 의도와 반대인 움직임이 된다
