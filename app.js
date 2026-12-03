@@ -224,8 +224,11 @@ function buildRidge(){
   const rail='<line x1="0" x2="1000" y1="99.5" y2="99.5" stroke="#8d8378" stroke-width=".5" opacity=".6" vector-effect="non-scaling-stroke"/>'+
     Object.keys(best).map(km=>{const t=Math.max(0,Math.min(1,(best[km]-120)/60)),x=rX(+km).toFixed(1);
       return '<line x1="'+x+'" x2="'+x+'" y1="91" y2="99" stroke="'+(t>.6?'#FF0000':'#ece9dd')+'" stroke-width="1" opacity="'+(.25+t*.75).toFixed(2)+'" vector-effect="non-scaling-stroke"/>';}).join('');
-  rdg.innerHTML=band+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="1.2" opacity="0.9" vector-effect="non-scaling-stroke"/>'+rail;}
-function moveMarker(km){if(!rmarker)return;rmarker.style.left=(km/D.total*W)+'px';}
+  // 지나온 능선(0 ~ 현재 컷)은 능선 아래를 약하게 채운다. 폭은 moveMarker 가 rpast 의 width 로 맞춘다
+  const area='<clipPath id="rpastclip"><rect id="rpast" x="0" y="0" width="0" height="100"/></clipPath>'+
+    '<path d="'+path+' L1000,100 L0,100 Z" fill="#ece9dd" opacity="0.2" clip-path="url(#rpastclip)"/>';
+  rdg.innerHTML=band+area+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="1.2" opacity="0.9" vector-effect="non-scaling-stroke"/>'+rail;}
+function moveMarker(km){const rp=document.getElementById('rpast');if(rp)rp.setAttribute('width',(km/RT*1000).toFixed(1));if(!rmarker)return;rmarker.style.left=(km/D.total*W)+'px';}
 buildRidge();
 
 // ── 글리치 렌더 루프 ───────────────────────────────────────────
