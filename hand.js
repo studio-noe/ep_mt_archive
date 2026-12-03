@@ -169,9 +169,12 @@ HAND._feed=(ys,dt=42)=>{TRK.clear();let t=performance.now(),n=0;
   for(const y of ys){t+=dt;n+=trackSwings([{x:.5,y}],t).hits;}
   return n;};
 
+// 카메라 위 VHS 표시(index.html 의 #osd). 손이 하나라도 잡히면 TRACKING, 아니면 PAUSE
+const osd=document.getElementById('osd'),osdT=osd&&osd.querySelector('span');
+function osdSet(on){if(!osdT)return;const t=on?'TRACKING':'PAUSE';if(osdT.textContent!==t)osdT.textContent=t;}
 function onResults(res){
   const all=(res&&res.multiHandLandmarks)||[];
-  drawLM(all);
+  drawLM(all);osdSet(all.length>0);
   if(!all.length){DBG.seen=false;DBG.paws=0;return;}
   DBG.seen=true;DBG.hits++;
   // 펼친 손만 센다. 주먹을 쥐면 멈춘다.

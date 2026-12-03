@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <title>Eunpyeong Mountain Archive / Paik Synthesis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK&family=DM+Mono:wght@400;500&family=Gasoek+One&family=Gothic+A1:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK&family=Press+Start+2P&family=DM+Mono:wght@400;500&family=Gasoek+One&family=Gothic+A1:wght@400;700&display=swap" rel="stylesheet"/>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=fb7d672e6b7e192410934cc088dcd5b7&libraries=services&autoload=false"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <style>
@@ -101,6 +101,22 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 #hprev{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;
   filter:grayscale(1) contrast(1.3) brightness(.75)}
 #hcv{position:absolute;inset:0;width:100%;height:100%}
+/* 카메라 위 VHS 화면 표시. 손이 안 잡히면 PAUSE, 잡히면 TRACKING (hand.js 가 .on 을 붙인다).
+   레퍼런스 codepen.io/derekjp/pen/jWNazq 의 PAUSE 를 그대로 옮겼다 :
+   Press Start 2P / 흰 글자 / 초록 1px 3px, 빨강 -2px -3px 그림자 / blur 30ms / flick 50ms / jump 50ms / track 5ms.
+   원본 글자는 48px 이라 튀는 폭(jump 10px)만 글자 크기 비율대로 줄였다 */
+#osd{position:absolute;left:8px;top:7px;pointer-events:none;animation:osd-track 5ms infinite}
+#osd span{position:relative;display:block;font:400 11px/1 "Press Start 2P",monospace;color:#fff;
+  letter-spacing:.04em;filter:blur(1px);text-shadow:1px 3px green,-2px -3px red;
+  animation:osd-blur 30ms infinite,osd-flick 50ms infinite,osd-jump 50ms infinite}
+@keyframes osd-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.8}}
+@keyframes osd-flick{50%{left:2px}51%{left:0}}
+@keyframes osd-jump{30%{top:2px}31%{top:0}}
+@keyframes osd-track{
+  40%{opacity:1;top:7px;left:8px;transform:skew(0,0)}
+  41%{opacity:.8;left:-20px;transform:skew(50deg,0)}
+  42%{opacity:.8;left:28px;transform:skew(-80deg,0)}
+  43%{opacity:1;top:7px;left:8px;transform:skew(0,0)}}
 #hstatus{font-size:10px;line-height:1.7;color:var(--out);white-space:pre-line;max-width:200px}
 #hstatus.live{color:var(--red-hi)}
 #hstatus.off{color:var(--red)}
@@ -248,7 +264,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     <div class="pan bl" id="hand">
       <div class="ph">03 손 추적</div>
       <div class="hgrid">
-        <div id="hbox"><video id="hprev" muted playsinline></video><canvas id="hcv"></canvas></div>
+        <div id="hbox"><video id="hprev" muted playsinline></video><canvas id="hcv"></canvas><div id="osd"><span>PAUSE</span></div></div>
         <div>
           <div id="hstatus">카메라 대기</div>
           <div id="gauge"><div id="gmeter"><div id="gfill"></div></div><div id="gsegs"></div><div id="glab">0 / 1</div></div>
@@ -287,6 +303,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
   </div>
 </div>
 <script src="app.js?v=fly"></script>
-<script src="hand.js"></script>
+<script src="hand.js?v=osd"></script>
 <script src="paik.js?v=past"></script>
 </body></html>
