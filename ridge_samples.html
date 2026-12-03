@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>능선 점 표현 샘플</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--red:#FF0000;--red-hi:#FF5252;--red-lo:#8F0000;--mist:#ece9dd;--out:#8d8378}
+body{margin:0;background:#0a0f0c;color:var(--mist);font:12px/1.6 "DM Mono",monospace}
+h1{font-size:13px;letter-spacing:.2em;margin:28px 24px 6px;font-weight:500}
+p.lead{margin:0 24px 18px;color:var(--out)}
+.s{position:relative;height:170px;margin:0 0 2px;overflow:hidden;
+  background:#111 url(web/IMG_8859.jpg) center/cover}
+.s::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.88) 70%)}
+.s svg{position:absolute;left:0;bottom:22px;width:100%;height:92px}
+.s .lab{position:absolute;left:24px;top:14px;letter-spacing:.14em;text-shadow:0 1px 3px #000}
+.s .lab b{color:var(--red-hi);font-weight:500;margin-right:10px}
+.s .lab span{color:#cfc9bc;display:block;letter-spacing:.04em;font-size:11px}
+</style></head><body>
+<h1>능선 점 표현 샘플</h1>
+<p class="lead">실제 249컷 / 고도 데이터. 배경은 사진 위 하단 딤을 흉내 냈다. 폭을 줄여 폰에서도 보세요.</p>
+<div id="list"></div>
+<script src="print/data.js"></script>
+<script>
+const D=window.D, PR=D.prof, RT=D.total, PH=D.photos.slice().sort((a,b)=>a.km-b.km);
+const eMin=Math.min(...PR.map(p=>p[1])), eMax=Math.max(...PR.map(p=>p[1]));
+const H=92, TOP=8, bot=84;
+const eleAt=km=>{for(let i=1;i<PR.length;i++)if(PR[i][0]>=km){const a=PR[i-1],b=PR[i],t=(km-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*t;}return PR[PR.length-1][1];};
+const hrT=hr=>Math.max(0,Math.min(1,(hr-120)/60));
+// 같은 km 컷은 한 자리로 묶는다(본 화면과 같다)
+const G=[];PH.forEach(p=>{const g=G[G.length-1];if(g&&g.km===p.km)g.c.push(p);else G.push({km:p.km,c:[p]});});
+G.forEach(g=>{g.hr=Math.max(...g.c.map(p=>p.hr));g.v=g.c.some(p=>p.t==='v');g.n=g.c.length;});
+
+const S=[
+ {k:'0',t:'지금',d:'심박 3단 색 원 + 겹침 테두리 + 7월 마름모. 늘어난 viewBox 라 폰에선 점이 찌그러진다',f:(W,X,Y,line)=>{
+   return line('#ece9dd',2.2,.85)+G.map(g=>{const c=g.hr>156?'#FF5252':g.hr>138?'#FF0000':'#8F0000',r=g.v?3.2:2.4;
+     return (g.n>1?`<circle cx="${X(g.km)}" cy="${Y(g.km)}" r="${r+2.4}" fill="none" stroke="${c}" opacity=".45"/>`:'')+
+     `<circle cx="${X(g.km)}" cy="${Y(g.km)}" r="${r}" fill="${c}" opacity=".9"/>`}).join('')}},
+ {k:'A',t:'지진계 눈금',d:'점 대신 능선에서 아래로 내린 가는 세로선. 길이 = 심박. 고심박만 빨강',f:(W,X,Y,line)=>{
+   return G.map(g=>{const t=hrT(g.hr),y=Y(g.km),c=t>.6?'var(--red)':'var(--mist)';
+     return `<line x1="${X(g.km)}" x2="${X(g.km)}" y1="${y}" y2="${(y+6+t*22).toFixed(1)}" stroke="${c}" stroke-width="1" opacity="${t>.6?1:.55}"/>`}).join('')+line('#ece9dd',1.2,.9)}},
+ {k:'B',t:'바닥 레일',d:'능선은 선만 깨끗하게. 컷은 맨 아래 한 줄 바코드로 내린다. 진하기 = 심박',f:(W,X,Y,line)=>{
+   return line('#ece9dd',1.2,.9)+`<line x1="0" x2="${W}" y1="${H-1}" y2="${H-1}" stroke="#8d8378" stroke-width=".5" opacity=".6"/>`+
+     G.map(g=>{const t=hrT(g.hr);return `<rect x="${X(g.km)-.5}" y="${H-9}" width="1" height="8" fill="${t>.6?'var(--red)':'var(--mist)'}" opacity="${(.25+t*.75).toFixed(2)}"/>`}).join('')}},
+ {k:'C',t:'미세 점',d:'1.6px 작은 점 하나로 통일. 테두리 / 마름모 / 3단 색을 다 뺐다. 고심박만 빨강',f:(W,X,Y,line)=>{
+   return line('#ece9dd',1.2,.75)+G.map(g=>{const t=hrT(g.hr);
+     return `<circle cx="${X(g.km)}" cy="${Y(g.km)}" r="${g.v?2:1.6}" fill="${t>.6?'var(--red)':'var(--mist)'}"/>`}).join('')}},
+ {k:'D',t:'심박 그림자',d:'점을 없애고 능선 아래를 심박으로 물들인다. 컷 자리는 아주 짧은 틱만',f:(W,X,Y,line)=>{
+   let defs='<defs><linearGradient id="hg" x1="0" x2="1">'+G.map(g=>`<stop offset="${(g.km/RT).toFixed(4)}" stop-color="#FF0000" stop-opacity="${(hrT(g.hr)*.55).toFixed(2)}"/>`).join('')+'</linearGradient></defs>';
+   const pts=PR.map(p=>`${(p[0]/RT*W).toFixed(1)},${(bot-(p[1]-eMin)/(eMax-eMin)*(bot-TOP)).toFixed(1)}`).join(' L');
+   return defs+`<path d="M${pts} L${W},${H} L0,${H} Z" fill="url(#hg)"/>`+line('#ece9dd',1.2,.9)+
+     G.map(g=>`<line x1="${X(g.km)}" x2="${X(g.km)}" y1="${Y(g.km)-3}" y2="${Y(g.km)+3}" stroke="#ece9dd" stroke-width="1"/>`).join('')}},
+ {k:'E',t:'십자 마크',d:'측량 도면처럼 작은 + 표시. 사진은 흰색, 영상은 빨강',f:(W,X,Y,line)=>{
+   return line('#ece9dd',1,.7)+G.map(g=>{const x=X(g.km),y=Y(g.km),c=g.v?'var(--red)':'var(--mist)',s=2.5;
+     return `<path d="M${x-s},${y}H${x+s}M${x},${y-s}V${y+s}" stroke="${c}" stroke-width="1"/>`}).join('')}},
+];
+
+function draw(){
+  const list=document.getElementById('list');list.innerHTML='';
+  S.forEach(s=>{
+    const box=document.createElement('div');box.className='s';list.appendChild(box);
+    const W=box.clientWidth;
+    const X=km=>+(km/RT*W).toFixed(1), Y=km=>+(bot-(eleAt(km)-eMin)/(eMax-eMin)*(bot-TOP)).toFixed(1);
+    const line=(c,w,o)=>`<path d="M${PR.map(p=>`${(p[0]/RT*W).toFixed(1)},${(bot-(p[1]-eMin)/(eMax-eMin)*(bot-TOP)).toFixed(1)}`).join(' L')}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`;
+    box.innerHTML=`<div class="lab"><b>${s.k}</b>${s.t}<span>${s.d}</span></div><svg viewBox="0 0 ${W} ${H}">${s.f(W,X,Y,line)}</svg>`;
+  });
+}
+draw();addEventListener('resize',draw);
+</script>
+</body></html>
