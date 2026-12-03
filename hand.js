@@ -159,7 +159,12 @@ function gaugeUpdate(sig){
 
 function stepOnce(){
   stopAuto(); hideHint();
-  setPhoto(cur>=PH.length-1?0:cur+1);    // 한 번 저을 때마다 다음 컷
+  // 한 번 저을 때마다 다음 '자리'로. 같은 km 에 겹친 컷(248 걸음 중 101)을 하나씩 넘기면
+  // 미디어만 바뀌고 능선 마커와 지도 점은 그대로라 진척이 없어 보였다.
+  // cur<0 은 플라이오버 스크럽 중이라 그 자리 근처 컷에서 잇는다.
+  let i=cur<0?flyNear:cur+1;
+  if(cur>=0)while(i<PH.length&&PH[i].km===PH[cur].km)i++;
+  setPhoto(i>=PH.length?0:i);
   if(hDot)hDot.style.left=(cur/(PH.length-1)*100)+'%';   // 바는 코스 진행도
 }
 // 카메라 없이 리듬 로직만 확인할 때: HAND._test(신호값)
