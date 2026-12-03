@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <!-- viewport-fit=cover 가 있어야 env(safe-area-inset-*) 이 0 이 아니다 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 사파리 상·하단 틴트를 빨강으로 유도 -->
+<meta name="theme-color" content="#FF0000">
 <title>산을 달리며 바라본 은평의 산</title>
 <meta name="description" content="은평둘레길 21.25km. 한 몸이 통과한 산의 기록. 인쇄 기록집의 웹판.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,9 +160,12 @@ body.past1 #nav{opacity:1;pointer-events:auto}
   /* ★100vh 실험(2026-12-03) : 첫 화면을 히어로로 꽉 채워, 사파리가 아래 툴바
      뒤를 화면의 주된 색으로 칠하는지 본다. 일부러 100vh(주소창 포함 큰 값)를 쓴다.
      min-height 라 글자가 더 길면 늘어난다. meta 는 바닥으로 민다 */
-  min-height:100vh;display:flex;flex-direction:column;
-  /* 바닥 막대(#bar)에 meta 가 가리지 않게 그 높이만큼 비운다 */
-  padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
+  /* ★iOS 26 사파리는 하단 주소창이 화면 위에 떠 있다. 100lvh(주소창이 접혔을 때의
+     큰 뷰포트)로 잡아야 주소창 뒤까지 히어로가 내려오고 다음 흰 섹션이 안 비친다.
+     svh/dvh 면 작은 뷰포트까지만이라 그 아래로 01 / COURSE 가 올라온다 */
+  min-height:100vh;min-height:100lvh;display:flex;flex-direction:column;
+  /* 주소창 + 홈 인디케이터 + 바닥 막대(#bar) 만큼 비운다 */
+  padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 60px)}
 #s1 .meta{margin-top:auto}
 /* ── 배경 영상 ──
    COROS 플라이오버(web/flyover.mp4). 밝은 위성 영상이라 그대로 깔면 글자를 먹는다.
@@ -444,7 +449,6 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   .pcell{height:54vh}
   #map .hold{max-width:100%}
   #bar{height:calc(32px + env(safe-area-inset-bottom, 0px))}
-  #s1{padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px))}
   #cr{padding-bottom:58px}
   /* 머리글이 두 줄로 접혀 레이아웃을 밀지 않게 줄인다 */
   #top{padding:10px var(--pad)}
