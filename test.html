@@ -151,7 +151,14 @@ body.past1 #nav{opacity:1;pointer-events:auto}
    머리글자는 여섯 줄로 쌓이고, 내려갈수록 위에서부터 한 줄씩 채워진다.
    ★가로로 한 줄 늘어뜨려 핀으로 넘기는 안은 걷어냈다(2026-12-02). 이 판에는
      안 맞는다. 되살리려면 커밋 3809270 을 본다 */
-#s1{position:relative;padding:calc(44px + 4vh) 0 0;overflow:hidden;isolation:isolate}
+#s1{position:relative;padding:calc(44px + 4vh) 0 0;overflow:hidden;isolation:isolate;
+  /* ★100vh 실험(2026-12-03) : 첫 화면을 히어로로 꽉 채워, 사파리가 아래 툴바
+     뒤를 화면의 주된 색으로 칠하는지 본다. 일부러 100vh(주소창 포함 큰 값)를 쓴다.
+     min-height 라 글자가 더 길면 늘어난다. meta 는 바닥으로 민다 */
+  min-height:100vh;display:flex;flex-direction:column;
+  /* 바닥 막대(#bar)에 meta 가 가리지 않게 그 높이만큼 비운다 */
+  padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
+#s1 .meta{margin-top:auto}
 /* ── 배경 영상 ──
    COROS 플라이오버(web/flyover.mp4). 밝은 위성 영상이라 그대로 깔면 글자를 먹는다.
    회색으로 눌러 밝히고, 사진 띠와 같은 방식으로 빨강 1도를 screen 으로 얹는다 */
@@ -434,6 +441,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   .pcell{height:54vh}
   #map .hold{max-width:100%}
   #bar{height:calc(32px + env(safe-area-inset-bottom, 0px))}
+  #s1{padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px))}
   #cr{padding-bottom:58px}
   /* 머리글이 두 줄로 접혀 레이아웃을 밀지 않게 줄인다 */
   #top{padding:10px var(--pad)}
