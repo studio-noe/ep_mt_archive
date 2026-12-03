@@ -150,18 +150,24 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
   font-style:normal;color:transparent;display:inline-block}
 .intro .t em.l{--c:var(--red)}
 /* 세 줄 중 하나가 랜덤으로 한 번 서서히 밝아졌다 어두워진다. 순서는 아래 스크립트가 고른다.
-   밝아지는 동안 VHS 글리치가 살짝 스친다 : 가로 밀림 / 기울기 / 채널 어긋남 몇 프레임 */
-.intro .t .l.on{animation:lit 1.4s ease-in-out,vhs 1.4s steps(1,end)}
-@keyframes lit{0%,100%{color:transparent}50%{color:var(--c)}}
-@keyframes vhs{
-  0%,100%{transform:none;text-shadow:none}
-  18%{transform:translateX(-3px) skewX(-6deg);text-shadow:-2px 0 rgba(255,0,0,.75),2px 0 rgba(236,233,221,.45)}
-  21%{transform:none;text-shadow:none}
-  47%{transform:translateX(2px);text-shadow:2px 0 rgba(255,0,0,.75),-2px 0 rgba(236,233,221,.45)}
-  49%{transform:translateX(-1px) skewX(4deg);text-shadow:-1px 0 rgba(255,0,0,.6)}
-  52%{transform:none;text-shadow:none}
-  78%{transform:translateX(2px);text-shadow:-2px 0 rgba(255,0,0,.6)}
-  80%{transform:none;text-shadow:none}}
+   밝아지는 동안만 VHS 일시정지 화면 느낌을 약하게 얹는다.
+   참고 : codepen.io/derekjp/pen/jWNazq (30ms 블러 / 50ms 가로 떨림과 세로 튐 / 초록과 빨강 채널 그림자 / 트래킹 밀림)
+   원본보다 폭을 줄였다 : 떨림 1px / 튐 2px / 블러 .6px / 트래킹 기울기 12도 */
+.intro .t .l.on{position:relative;
+  animation:lit 1.4s ease-in-out,vhs-blur 30ms infinite,vhs-flick 50ms infinite,
+    vhs-jump 50ms infinite,vhs-track 1.4s linear}
+@keyframes lit{
+  0%,100%{color:transparent;text-shadow:0 0 transparent,0 0 transparent}
+  50%{color:var(--c);text-shadow:1px 2px rgba(0,128,0,.55),-2px -2px rgba(255,0,0,.6)}}
+@keyframes vhs-blur{0%,100%{filter:blur(.6px);opacity:.85}50%{filter:blur(.6px);opacity:1}}
+@keyframes vhs-flick{50%{left:1px}51%{left:0}}
+@keyframes vhs-jump{30%{top:2px}31%{top:0}}
+@keyframes vhs-track{
+  0%,22%,25%,63%,66%,100%{transform:none}
+  23%{transform:translateX(-6px) skewX(12deg)}
+  24%{transform:translateX(5px) skewX(-10deg)}
+  64%{transform:translateX(4px) skewX(-8deg)}
+  65%{transform:translateX(-3px) skewX(6deg)}}
 @media (prefers-reduced-motion:reduce){.intro .t .l{animation:none}}
 .intro .s{position:relative;color:#8d8378;max-width:30ch;line-height:1.7;margin-bottom:12px;font-size:.86rem}
 .intro .m{position:relative;color:#4a443d;font-size:.6rem;letter-spacing:.16em;margin-bottom:30px}
