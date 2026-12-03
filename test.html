@@ -150,6 +150,12 @@ body.past1 #nav{opacity:1;pointer-events:auto}
   padding-bottom:env(safe-area-inset-bottom, 0px);
   pointer-events:none;background:var(--red);
   transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+/* ★이걸 지우지 말 것 (2026-12-03 에 한 번 지웠다가 되돌렸다).
+   사파리 하단 툴바가 떠 있는 자리는 페이지 뷰포트 바깥이라 레이아웃이 안 닿는다.
+   거기를 빨갛게 채우는 건 이 ::after 뿐이다. 띠가 제자리에 있느냐와는 다른 문제다.
+   box-shadow 로는 하지 말 것 : 고정 요소가 매 프레임 다시 그려져 스크롤을 못 따라온다 */
+#bar::after{content:"";position:absolute;left:0;right:0;top:100%;
+  height:200px;background:var(--red)}
 #bar svg{display:block;width:100%;height:100%}
 #bar .bg{fill:none;stroke:var(--paper);stroke-width:1;opacity:.5;
   vector-effect:non-scaling-stroke}
