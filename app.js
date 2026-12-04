@@ -273,7 +273,7 @@ function buildRidge(){
     // 기본은 능선 아래 전체를 흰색 0.1 로 깔고, 지나온 구간만 검정으로 덮는다
     '<path d="'+path+' L1000,100 L0,100 Z" fill="#fff" opacity="0.1"/>'+
     '<path d="'+path+' L1000,100 L0,100 Z" fill="#000" clip-path="url(#rpastclip)"/>';
-  rdg.innerHTML=band+area+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="1.2" opacity="0.9" vector-effect="non-scaling-stroke"/>'+rail;}
+  rdg.innerHTML=band+area+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="1" opacity="0.5" vector-effect="non-scaling-stroke"/>'+rail;}
 function moveMarker(km){const rp=document.getElementById('rpast');if(rp)rp.setAttribute('width',(km/RT*1000).toFixed(1));if(!rmarker)return;rmarker.style.left=(km/D.total*W)+'px';}
 buildRidge();
 
