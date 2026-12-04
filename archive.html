@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Eunpyeong Mountain Archive / Paik Synthesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK&family=Press+Start+2P&family=DM+Mono:wght@400;500&family=Gasoek+One&family=Gothic+A1:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=fb7d672e6b7e192410934cc088dcd5b7&libraries=services&autoload=false"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<style>
+/* ── 팔레트 : 1도 잉크 한 색의 변주 ──
+   ★2026-12-02 : 파랑 #4573F7 램프를 다시 빨강으로 되돌렸다.
+     기준색은 intro.html(인쇄면 웹판)과 같은 #FF0000 으로 맞췄다. 두 화면이 같은 빨강을 쓴다.
+     네 단계는 전부 색상 0도, 밝기만 다르다 : #8F0000 / #FF0000 / #FF5252 / #FF9A9A
+     ★#FF0000 은 CMYK 색역 밖이라 종이에 그대로 안 찍힌다. 인쇄는 print/PRINT.md 의
+       #CD4E37 그대로다. 화면과 종이의 빨강이 다른 건 의도다.
+   ★유채색은 이 한 계열뿐이다. 한때 amber / berry / moss / cyan / slate 다섯에 노랑까지
+     일곱이었고 그게 촌스러움의 원인이었다. 다른 색상(주황 #f0a23c, 시안 #26dcff,
+     초록 #7fa088)을 다시 들이지 말 것. 세기는 아래 네 단계 안에서 고른다. */
+:root{
+  --red-lo:#8F0000;                      /* 가라앉은 단계. 테두리, 비활성 */
+  --red:#FF0000;                         /* 기준. intro.html 과 같은 값 */
+  --red-hi:#FF5252;                      /* 현재 위치, 거리 (옛 amber 자리) */
+  --red-pale:#FF9A9A;                    /* 제일 밝은 단계. 강조 숫자 */
+  --mist:#ece9dd; --ink:#0a0f0c; --out:#8d8378;
+  --mono:'DM Mono',monospace; --serif:'Chiron Hei HK','Gothic A1',sans-serif;
+  --hr:var(--red-hi);                     /* 심박대에 따라 paik.js가 바꾼다 */
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:var(--mist);
+  font-family:var(--mono);-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;overflow:hidden;background:#000}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ── CRT ── */
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:10;mix-blend-mode:screen;opacity:.34;pointer-events:none}
+.crt{position:absolute;inset:0;z-index:11;pointer-events:none;opacity:.55;
+  background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.34) 50%);background-size:100% 3px}
+.bezel{position:absolute;inset:0;z-index:12;pointer-events:none;
+  box-shadow:inset 0 0 160px rgba(0,0,0,.85),inset 0 0 44px rgba(255,82,82,.08)}
+
+/* ── HUD: 기본은 물러나 있고, 만지면 올라온다 ── */
+.hud{position:absolute;inset:0;z-index:30;pointer-events:none;
+  opacity:.38;transition:opacity .45s ease}
+.hud.wake{opacity:1}
+.pan{position:absolute;pointer-events:auto;--ac:var(--red-hi);
+  text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.95)}
+.pan::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;background:var(--ac);opacity:.75}
+.pan{padding-left:9px}
+.ph{font-size:8.5px;letter-spacing:.2em;color:var(--ac);font-weight:700;margin-bottom:3px;opacity:.9}
+.row{display:flex;gap:8px;align-items:baseline;font-size:10px;line-height:1.6;white-space:nowrap}
+.k{color:var(--out)}
+.v{color:var(--mist);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* 좌상단: 타이틀 + 01 위치 */
+
+/* ── 좌상단: 타이틀 + 01 위치 ── */
+.tl{left:18px;top:16px;--ac:var(--out)}
+.tl h1{margin:0 0 1px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.tl .cut{font-size:8.5px;letter-spacing:.16em;color:var(--out)}
+.addrv{font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap;margin:5px 0 1px}
+
+/* ── 지도: 데이터 패널이 아니라 화면을 가로지르는 레이어 ──
+   HUD 밖에 있어 흐려지지 않는다. 정중앙, 크게, 선은 머리카락처럼. */
+.mapwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:25;pointer-events:none;height:86vh;aspect-ratio:1000/1581}
+#mmap{width:100%;height:100%;display:block;overflow:visible;
+  filter:drop-shadow(0 0 2px rgba(0,0,0,1)) drop-shadow(0 0 7px rgba(0,0,0,.85))}
+/* 좌표는 고리 안쪽 빈 자리에 */
+#coord{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)!important;
+  text-align:center;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.95)!important;
+  white-space:nowrap}
+#coord .row{display:block;font-size:clamp(15px,2.3vw,26px);line-height:1.25;letter-spacing:.02em;
+  font-weight:500;color:var(--mist)}
+#coord .k{display:block;font-size:9.5px;letter-spacing:.34em;color:var(--out);
+  font-weight:700;margin-bottom:2px;opacity:.95}
+
+/* 우상단: 날짜/시각 */
+.tr{right:18px;top:16px;text-align:right;--ac:var(--out);padding:0 9px 0 0}
+.tr::before{left:auto;right:0}
+.tr .big{font-size:15px;font-weight:700;color:var(--red-hi);font-variant-numeric:tabular-nums}
+.tr .sm{font-size:9px;color:var(--out);letter-spacing:.14em}
+
+/* 우하단: 02 기록 — 가로 한 줄 */
+.br{right:18px;bottom:168px;text-align:right;--ac:var(--hr);padding:0 9px 0 0}
+.br::before{left:auto;right:0}
+.stats{display:flex;gap:16px;align-items:flex-end}
+.st{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.st .lbl{font-size:8px;letter-spacing:.16em;color:var(--out)}
+.st .num{font-size:21px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.st .num .u{font-size:9px;color:var(--out);margin-left:2px;font-weight:400}
+.st.hr .num{color:var(--hr)}
+.st.ele .num{color:var(--mist)}
+.st.seq .num{font-size:12px;color:var(--red-hi)}
+
+/* 좌하단: 03 손 추적 */
+.bl{left:18px;bottom:176px;--ac:var(--out)}
+.hgrid{display:flex;gap:8px;align-items:flex-start}
+/* 78x58 은 손 뼈대가 안 보일 만큼 작았다. b.html 과 같은 4:3 로 키운다 */
+#hbox{position:relative;width:168px;height:126px;flex:none;background:rgba(10,15,12,.5);
+  border:1px solid rgba(236,233,221,.20)}
+#hprev{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;
+  filter:grayscale(1) contrast(1.3) brightness(.75)}
+#hcv{position:absolute;inset:0;width:100%;height:100%}
+/* 카메라 위 VHS 화면 표시. 손이 안 잡히면 PAUSE, 잡히면 TRACKING (hand.js 가 글자를 바꾼다).
+   레퍼런스 codepen.io/derekjp/pen/jWNazq 를 구조째 옮겼다.
+   - .vhs-message(#osd) : track 5ms
+   - span : blur 30ms + flick 50ms + jump 50ms
+   - h1(b) : 흰 글자, blur 3px, 그림자 초록 1px 3px / 빨강 -2px -3px
+   - 바닥 줄(.ln) : 빨강 1px / 흰 4px / 초록 1px, appear + flick 1s + big-jump 5ms
+   원본은 화면 전체에 48px 글자다. 168px 카메라 칸에 맞춰 글자를 16px 로 두고
+   블러, 그림자, 튀는 폭을 전부 같은 비율(1/3)로 줄였다.
+   ★원본에 있는 투명도 깜빡임(.8)은 뺐다. 빨강과 초록 그림자도 .45 로 눌렀다(NOE : 투명도 왜 넣냐 / 빨초 너무 강함) */
+#hbox{overflow:hidden}
+#osd{position:absolute;left:8px;top:8px;pointer-events:none;animation:osd-track 5ms infinite}
+#osd span{position:relative;display:block;animation:osd-blur 30ms infinite,osd-flick 50ms infinite,osd-jump 50ms infinite}
+#osd b{display:block;font:400 9px/1 "Press Start 2P",monospace;color:#fff;filter:blur(.6px);
+  text-shadow:.2px .6px rgba(0,128,0,.45),-.4px -.6px rgba(255,0,0,.45)}
+@keyframes osd-blur{0%,100%{filter:blur(.2px)}50%{filter:blur(.2px)}}
+@keyframes osd-flick{50%{left:.67px}51%{left:0}}
+@keyframes osd-jump{30%{top:2px}31%{top:0}}
+@keyframes osd-track{
+  40%{top:8px;left:8px;transform:skew(0,0)}
+  41%{top:8px;left:-25px;transform:skew(50deg,0)}
+  42%{top:8px;left:41px;transform:skew(-80deg,0)}
+  43%{top:8px;left:8px;transform:skew(0,0)}}
+#hbox .ln{position:absolute;left:0;right:0;bottom:6px;pointer-events:none;
+  animation:osd-appear 1s infinite,osd-lflick 1s infinite,osd-bigjump 5ms infinite}
+#hbox .ln i{display:block}
+#hbox .ln .r{height:1px;background:red}
+#hbox .ln .w{height:1.33px;background:#fff}
+#hbox .ln .g{height:1px;background:green}
+@keyframes osd-appear{0%{filter:blur(1.67px)}50%{filter:blur(1px)}100%{filter:blur(1.33px)}}
+@keyframes osd-lflick{50%{left:.67px}51%{left:0}}
+@keyframes osd-bigjump{0%{bottom:6px}10%{bottom:39px}12%{bottom:6px}54%{bottom:6px}55%{bottom:106px}56%{bottom:6px}86%{bottom:6px}87%{bottom:206px}88%{bottom:6px}}
+#hstatus{font-size:10px;line-height:1.7;color:var(--out);white-space:pre-line;max-width:200px}
+#hstatus.live{color:var(--red-hi)}
+#hstatus.off{color:var(--red)}
+#hand.nocam #hbox{display:none}
+#gauge{display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .4s;margin-top:5px}
+#gauge.show{opacity:1}
+#gmeter{position:relative;width:120px;height:5px;background:rgba(236,233,221,.13);overflow:hidden}
+#gfill{position:absolute;left:0;top:0;height:100%;width:0;background:rgba(236,233,221,.30);transition:width .06s linear}
+#gfill.hot{background:var(--red-hi);box-shadow:0 0 8px var(--red-hi)}
+#gsegs{display:flex;gap:3px}
+#gsegs i{width:11px;height:5px;background:rgba(236,233,221,.15);display:block}
+#gsegs i.on{background:var(--red-hi);box-shadow:0 0 6px var(--red-hi)}
+#glab{font-size:9.5px;color:var(--out)}
+
+/* ── 04 고도 프로파일: 풀블리드(마커 정렬 때문에 가로 패딩 금지) ── */
+.btmdim{position:absolute;left:0;right:0;bottom:0;height:175px;z-index:20;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.5) 50%,rgba(0,0,0,.85))}
+.bh{position:absolute;left:18px;bottom:122px;z-index:31;pointer-events:none;
+  font-size:8.5px;letter-spacing:.2em;color:var(--red-hi);opacity:.75;text-shadow:0 1px 3px #000}
+#rdg{position:absolute;left:0;bottom:22px;width:100%;height:92px;z-index:31;
+  pointer-events:none;overflow:visible;display:block}
+.rmarker{position:absolute;left:0;bottom:22px;width:1px;height:92px;background:rgba(255,255,255,.85);
+  z-index:32;pointer-events:none;will-change:left}
+.rmarker::after{content:'';position:absolute;top:-4px;left:-4px;width:9px;height:9px;
+  background:var(--red-hi);box-shadow:0 0 10px var(--red-hi)}
+.foot{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:space-between;
+  padding:0 18px;font-size:8.5px;color:var(--out);z-index:33;pointer-events:none;
+  text-shadow:0 1px 3px #000}
+.hint{position:absolute;left:0;right:0;bottom:-999px}
+
+/* ── 인트로 ── */
+.intro{position:absolute;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:28px;transition:opacity 1s}
+.intro.gone{opacity:0;pointer-events:none}
+.ibg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;z-index:0;
+  filter:grayscale(1) contrast(1.2);pointer-events:none}
+.idim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  /* 딤을 밝게 하고, 어두운 테두리는 레퍼런스(codepen.io/derekjp/pen/jWNazq)의
+     body:after 처럼 안쪽 박스쉐도우로 준다 */
+  background:rgba(0,0,0,.25);box-shadow:inset 0 0 10em rgba(0,0,0,.75)}
+.intro .t,.intro .s,.intro .m,.intro .go,.priv{position:relative;z-index:2}
+/* ★인트로는 A안(c.html)과 같은 화면이다. styles.css 의 .intro 규칙을 그대로 옮겼다.
+   한쪽만 고치면 또 어긋난다 — 바꿀 일이 생기면 두 파일을 같이 고칠 것 */
+.intro .t{position:relative;font-family:'Gasoek One',sans-serif;font-weight:400;
+  font-size:clamp(2.3rem,9vw,4.2rem);line-height:1.02;margin-bottom:18px;
+  /* intro.html 머리글처럼 대문자 외곽선. 속은 비우고 선은 1px */
+  text-transform:uppercase;color:transparent}
+.intro .t .l{--c:var(--mist);-webkit-text-stroke:1px var(--c);text-stroke:1px var(--c);
+  font-style:normal;color:transparent;display:inline-block}
+.intro .t em.l{--c:var(--red)}
+/* 세 줄은 늘 채워져 있다. 움직임은 레퍼런스(codepen.io/derekjp/pen/jWNazq) 값을 그대로 쓴다.
+   - blur 30ms : 1px 블러에 투명도 .8 / 1 / .7 깜빡임
+   - track 5ms : 40~43% 에서 왼쪽 -100px skew 50도, 오른쪽 100px skew -80도로 튀었다 돌아온다.
+     5ms 주기라 화면 프레임과 어긋나 가끔 한 프레임만 튄다. 그게 레퍼런스의 튀는 맛이다
+   ★줄마다 주기를 살짝 달리 해서 튀는 줄이 랜덤이 된다. 두 줄이 같이 튈 때도 있다
+   ★원본 transform 은 scale 다음 skew 를 또 써서 scale 이 지워진다. 실제로 보이는 skew 만 옮겼다
+   ★튀는 걸 스크립트로 흉내 냈다가 엉덩이 춤처럼 됐다. 되살리지 말 것 */
+.intro .t .l{position:relative;color:var(--c);
+  text-shadow:1px 3px green,-2px -3px red;
+  animation:vhs-blur 30ms infinite,vhs-track 5ms infinite}
+.intro .t .l:nth-child(3){animation-duration:30ms,5.3ms}
+.intro .t .l:nth-child(5){animation-duration:30ms,4.7ms}
+@keyframes vhs-blur{0%{filter:blur(1px);opacity:.8}50%{filter:blur(1px);opacity:1}100%{filter:blur(1px);opacity:.8}}
+@keyframes vhs-track{
+  40%{opacity:1;top:0;left:0;transform:skew(0,0)}
+  41%{opacity:.8;top:0;left:-100px;transform:skew(50deg,0)}
+  42%{opacity:.8;top:0;left:100px;transform:skew(-80deg,0)}
+  43%{opacity:1;top:0;left:0;transform:skew(0,0)}}
+@media (prefers-reduced-motion:reduce){.intro .t .l{animation:none}}
+/* ── 진입 화면(Dive in 이후) 글자 전부 : Lo-Fi VHS ──
+   참고 : codepen.io/areimel/pen/ZpqbQq
+   원본은 글자를 다섯 겹(빨강 / 초록 / 파랑 / 흰색 / 흰 번짐) 복제한다. 여기 숫자는 app.js 가
+   매 컷 바꿔 쓰므로 복제 대신 text-shadow 로 같은 겹을 만든다.
+   원본 64px 기준 어긋남 7~8px 을 em 으로 옮겨(.11~.12em) 작은 HUD 글자에도 같은 비율로 걸린다.
+   맨 끝 검은 그림자는 사진 위에서 읽히라고 원래 있던 것이다 */
+:is(.ph,.tl h1,.tl .cut,.addrv,.tr .sm,.tr .big,.st,#hstatus,#glab,#coord .row,.bh,.foot span){
+  text-shadow:.12em -.03em .04em rgba(255,0,0,.55),.11em 0 .04em rgba(0,128,0,.5),
+    -.11em .06em .04em rgba(0,0,255,.5),0 0 .8em rgba(255,255,255,.35),0 1px 3px #000!important;
+  animation:lofi-blur 30ms infinite,lofi-jerk 50ms infinite,lofi-whole 2.5s infinite}
+@keyframes lofi-blur{0%{filter:blur(.5px);opacity:.8}50%{filter:blur(.5px);opacity:1}100%{filter:blur(.5px);opacity:.6}}
+@keyframes lofi-jerk{50%{translate:1px 0}51%{translate:0 0}}
+@keyframes lofi-whole{
+  0%,40%,43%,100%{transform:none}
+  41%{transform:translateX(-6px) scaleY(1.2) skewX(20deg);opacity:.8}
+  42%{transform:translateX(3px) scaleY(1.2) skewX(-40deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){
+  :is(.ph,.tl h1,.tl .cut,.addrv,.tr .sm,.tr .big,.st,#hstatus,#glab,#coord .row,.bh,.foot span){animation:none}}
+.intro .s{position:relative;color:#cfc9bc;max-width:30ch;line-height:1.7;margin-bottom:12px;font-size:.86rem}
+.intro .m{position:relative;color:#a8a194;font-size:.6rem;letter-spacing:.16em;margin-bottom:30px}
+.go{position:relative;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;
+  border:1px solid #8a8378;padding:14px 28px;color:var(--mist);background:transparent;
+  cursor:pointer;transition:.3s}
+.go:hover{border-color:var(--red);color:var(--red)}
+.priv{position:relative;margin-top:22px;font-size:9.5px;line-height:1.9;color:#9a938a}
+
+/* ★지도 / 마커 / 눈금 글자는 #stage 안에 있다. z-index 없이 두면 CRT 층(10~12)과 HUD(30) 아래로
+   깔린다. 예전엔 #stage 밖이라 저절로 위에 그려졌다. HUD 와 같은 30 이면 뒤에 오는 쪽이 위다 */
+.mapwrap,.rmarker,.foot,.hint{z-index:30}
+@media (max-width:900px){
+  /* 폰에서 화면 둘레 검정 테두리. body 가 이미 검정이라 #stage 를 들이기만 하면 된다.
+     ★app.js 의 드래그 좌표는 clientX 가 아니라 offsetX(캔버스 기준)라 들여도 안 어긋난다 */
+  #stage,.intro{inset:14px}   /* .intro(비디오 배경 인트로)는 #stage 밖에 있어 따로 들인다 */
+  .tl{left:12px;top:12px} .tr{right:12px;top:12px}
+  .tl h1{font-size:13px} .addrv{font-size:13px}
+  .bl{left:12px;bottom:152px} .br{right:12px;bottom:150px}
+  .st .num{font-size:16px} .stats{gap:11px}
+  .mapwrap{height:58vh;top:46%} #hbox{width:120px;height:90px}
+  #coord .row{font-size:15px}
+  #hstatus{max-width:140px;font-size:8.5px}
+  .btmdim{height:152px} .bh{bottom:108px;left:12px}
+  #rdg,.rmarker{bottom:20px;height:80px}
+  .foot{padding:0 12px}
+}
+@media (max-width:420px){ .st.ele,.tl .cut{display:none} }
+</style>
+</head><body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <video id="vid" muted loop playsinline preload="auto"></video>
+  <canvas id="fx"></canvas>
+  <div class="crt"></div><div class="bezel"></div>
+  <div class="btmdim"></div>
+
+  <div class="hud" id="hud">
+    <!-- 좌상단: 타이틀 + 01 위치 -->
+    <!-- 우상단: 날짜 / 시각 -->
+    <!-- 좌상단: 타이틀 + 01 위치 -->
+    <div class="pan tl">
+      <h1>ep_mt_archive</h1>
+      <div class="cut">CH-<span id="chno">01</span> / <span id="pn">IMG</span></div>
+      <div class="addrv" id="addr">—</div>
+    </div>
+
+    <div class="pan tr">
+      <div class="sm" id="sdate">2026.10.25</div>
+      <div class="big" id="stime">08:23:28</div>
+    </div>
+
+    <!-- 우하단: 02 기록 -->
+    <div class="pan br">
+      <div class="ph">02 기록</div>
+      <div class="stats">
+        <div class="st"><span class="lbl">거리</span><span class="num" id="mkm">0.0<span class="u">km</span></span></div>
+        <div class="st hr"><span class="lbl">심박</span><span class="num" id="mhr">—<span class="u">bpm</span></span></div>
+        <div class="st ele"><span class="lbl">고도</span><span class="num" id="mele">—<span class="u">m</span></span></div>
+        <div class="st seq"><span class="lbl">미디어</span><span class="num" id="mtype">—</span></div>
+      </div>
+    </div>
+
+    <!-- 좌하단: 03 손 추적 -->
+    <div class="pan bl" id="hand">
+      <div class="ph">03 손 추적</div>
+      <div class="hgrid">
+        <div id="hbox"><video id="hprev" muted playsinline></video><canvas id="hcv"></canvas><div id="osd"><span><b>PAUSE</b></span></div><div class="ln"><i class="r"></i><i class="w"></i><i class="g"></i></div></div>
+        <div>
+          <div id="hstatus">카메라 대기</div>
+          <div id="gauge"><div id="gmeter"><div id="gfill"></div></div><div id="gsegs"></div><div id="glab">0 / 1</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 지도 레이어 (HUD 밖 — 흐려지지 않는다) -->
+  <div class="mapwrap">
+    <svg id="mmap" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="coord">
+      <div class="row"><span class="k">LAT</span><span class="v" id="lat">37.59186</span></div>
+      <div class="row"><span class="k">LON</span><span class="v" id="lon">126.91363</span></div>
+    </div>
+  </div>
+
+  <!-- 04 고도 프로파일 -->
+  <div class="bh">04 고도 프로파일</div>
+  <svg id="rdg" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
+  <div class="rmarker" id="rmarker"></div>
+  <div class="foot"><span>0.0 km</span><span id="seqlab"></span><span>21.25 km</span></div>
+  <div class="hint" id="hint"></div>
+
+</div><!-- /stage : 지도 / 능선 / 마커도 #stage 안에 둔다. 폰 테두리로 #stage 를 들이면 같이 들어간다 -->
+  <!-- 인트로 -->
+  <div class="intro" id="intro">
+    <video class="ibg" id="ibg" muted loop playsinline autoplay preload="auto" src="web/flyover.mp4"></video>
+    <script>
+    /* 저전력 모드에서 iOS 가 autoplay 를 막을 수 있다. 먼저 직접 play() 해 보고,
+       막히면 첫 터치 / 스크롤 / 키 입력 때 다시 튼다(사용자 동작 안의 play() 는 허용된다) */
+    (function(){const v=document.getElementById('ibg');if(!v)return;
+      const ev=['touchstart','pointerdown','keydown','wheel','scroll'];
+      const kick=()=>{v.muted=true;const p=v.play();if(p)p.then(off,()=>{});};
+      const off=()=>ev.forEach(e=>removeEventListener(e,kick,true));
+      ev.forEach(e=>addEventListener(e,kick,{capture:true,passive:true}));
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v.paused)kick();});
+      kick();})();
+    </script>
+    <div class="idim"></div>
+    <div class="t"><span class="l">Eunpyeong</span><br><span class="l">Mountain</span><br><em class="l">Archive</em></div>
+    <div class="s">Mountain through <br> a trail runner's eyes</div>
+    <div class="m">은평둘레길 / 21.25KM / 사진 147 / 영상 72</div>
+    <button class="go" id="go">Dive in →</button>
+    <div class="priv">손을 펴고 바닥을 긁듯 번갈아 저으면 기록이 넘어갑니다<br>카메라 영상은 기기 안에서만 처리하고 어디에도 보내지 않습니다<br>거부해도 드래그로 볼 수 있습니다</div>
+  </div>
+</div>
+<script src="app.js?v=fillk"></script>
+<script src="hand.js?v=step"></script>
+<script src="paik.js?v=past"></script>
+</body></html>

@@ -71,6 +71,12 @@ ep_mt_archive/
 └── 은둘길_글리치_v2.html  # 옛 단일파일 버전(참고용, 미사용)
 ```
 
+★★**2026-12-04 구조 정리 : 메인(`/`)은 인쇄면 웹판이다.** 옛 `intro2.html`(폰 빨간 테두리판)이 `index.html` 이 됐고,
+백남준 CRT 기록 화면(app.js / hand.js / paik.js 를 쓰는 옛 `index.html`)은 **`archive.html`** 로 옮겼다.
+인쇄물 QR 은 루트를 가리키므로 이제 QR 은 웹판으로 들어오고, `전체 기록 249컷` 버튼이 `archive.html` 로 보낸다.
+`intro.html` 은 테두리 없는 옛 웹판으로 남아 있고, `intro2.html` 은 루트로 보내는 리다이렉트만 남겼다.
+**아래 본문에서 CRT, 백남준, 지도 얘기에 나오는 `index.html` 은 전부 지금의 `archive.html` 이다.** 손 추적 디버깅은 `archive.html?debug`.
+
 ★**2026-11-05에 `index.html` 과 `c.html` 을 맞바꿨다.** 메인(`/`)이 C안(백남준 CRT)이고, 옛 A안은 `c.html` 로 밀렸다.
 파일만 바꿔치웠고 내용은 그대로다. 그래서 **이 문서 아래쪽에서 `c.html` 이라 적힌 CRT·백남준·지도 얘기는 전부 지금의 `index.html`** 이고,
 `index.html` 이라 적힌 A안 얘기는 지금의 `c.html` 이다. 손 추적 진단 패널도 메인에선 꺼지므로 디버깅은 `/?debug` 로 연다.
