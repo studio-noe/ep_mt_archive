@@ -153,6 +153,7 @@ body.past1 #nav{opacity:1;pointer-events:auto}
      4px 띠는 첫 화면(safe-area 0)에서 높이 미달이라 무시됐다(NOE: "첫화면에서 안뜸").
      그래서 12px 로 만들고 8px 은 화면 밖으로 내린다. 보이는 건 4px 그대로다.
      출처 : github.com/andesco/safari-color-tinting "Tint without a visible element" */
+#ceil,.frs{display:none}
 #floor{position:fixed;left:0;right:0;bottom:-8px;z-index:35;pointer-events:none;
   height:calc(12px + env(safe-area-inset-bottom, 0px));background-color:var(--red)}
 #bar svg{display:block;width:100%;height:100%}
@@ -490,9 +491,15 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 @media (max-width:900px){
   :root{--fr:14px}
   body{padding:0 var(--fr)}
-  html::after{content:"";position:fixed;inset:0;z-index:36;pointer-events:none;
-    border:var(--fr) solid var(--red);border-bottom:0}
-  #top{top:var(--fr);left:var(--fr);right:var(--fr)}
+  /* ★테두리를 html::after 로 그리면 사파리가 상하단 툴바 색을 못 뽑는다(가상요소는 안 본다).
+     그래서 진짜 고정 요소로 그린다. #ceil 은 폭 100% / 높이 10px 초과라 상단 툴바 색 후보가 된다.
+     좌우 띠는 #floor(35) 보다 아래(34)에 깔아 하단 색 판정을 가리지 않게 한다 */
+  #ceil{display:block;position:fixed;left:0;right:0;top:-8px;height:calc(var(--fr) + 8px + env(safe-area-inset-top,0px));
+    z-index:41;background-color:var(--red);pointer-events:none}
+  .frs{display:block;position:fixed;top:0;bottom:0;width:var(--fr);z-index:34;
+    background-color:var(--red);pointer-events:none}
+  .frs.l{left:0}.frs.r{right:0}
+  #top{top:calc(var(--fr) + env(safe-area-inset-top,0px));left:var(--fr);right:var(--fr)}
   #bar{left:var(--fr);right:var(--fr)}
 }
 </style>
@@ -649,7 +656,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   </div>
 </section>
 
-<div id="floor"><div id="bar"></div></div>
+<div id="ceil"></div><i class="frs l"></i><i class="frs r"></i><div id="floor"><div id="bar"></div></div>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="확대 보기">
   <button class="x" aria-label="닫기">&times;</button>
