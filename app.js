@@ -270,7 +270,9 @@ function buildRidge(){
       return '<line x1="'+x+'" x2="'+x+'" y1="91" y2="99" stroke="'+(t>.6?'#FF0000':'#ece9dd')+'" stroke-width="1" opacity="'+(.25+t*.75).toFixed(2)+'" vector-effect="non-scaling-stroke"/>';}).join('');
   // 지나온 능선(0 ~ 현재 컷)은 능선 아래를 약하게 채운다. 폭은 moveMarker 가 rpast 의 width 로 맞춘다
   const area='<clipPath id="rpastclip"><rect id="rpast" x="0" y="0" width="0" height="100"/></clipPath>'+
-    '<path d="'+path+' L1000,100 L0,100 Z" fill="#ece9dd" opacity="0.2" clip-path="url(#rpastclip)"/>';
+    // 기본은 능선 아래 전체를 흰색 0.1 로 깔고, 지나온 구간만 검정으로 덮는다
+    '<path d="'+path+' L1000,100 L0,100 Z" fill="#fff" opacity="0.1"/>'+
+    '<path d="'+path+' L1000,100 L0,100 Z" fill="#000" clip-path="url(#rpastclip)"/>';
   rdg.innerHTML=band+area+'<path d="'+path+'" fill="none" stroke="#ece9dd" stroke-width="1.2" opacity="0.9" vector-effect="non-scaling-stroke"/>'+rail;}
 function moveMarker(km){const rp=document.getElementById('rpast');if(rp)rp.setAttribute('width',(km/RT*1000).toFixed(1));if(!rmarker)return;rmarker.style.left=(km/D.total*W)+'px';}
 buildRidge();
