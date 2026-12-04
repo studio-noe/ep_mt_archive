@@ -378,8 +378,8 @@ function idxFromX(x,tap){const r=Math.max(0,Math.min(1,x/W)),km=r*D.total;let b=
   if(k<0)return g[0];                    // 다른 자리에서 왔으면 묶음의 첫 컷
   return tap?g[(k+1)%g.length]:cur;}     // 같은 점을 다시 누르면 다음 컷 / 드래그 중엔 그대로
 let down=false;
-cv.addEventListener('pointerdown',e=>{down=true;scrubTo(e.clientX,true);moveMarker(e.clientX/W*D.total);hideHint();stopAuto();cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{if(down){scrubTo(e.clientX);moveMarker(e.clientX/W*D.total);}});
+cv.addEventListener('pointerdown',e=>{down=true;scrubTo(e.offsetX,true);moveMarker(e.offsetX/W*D.total);hideHint();stopAuto();cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(down){scrubTo(e.offsetX);moveMarker(e.offsetX/W*D.total);}});
 cv.addEventListener('pointerup',()=>down=false);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight'){setPhoto(cur<0?flyNear:cur+1);hideHint();stopAuto();}if(e.key==='ArrowLeft'){setPhoto(cur<0?flyNear:cur-1);hideHint();stopAuto();}if(e.key==='t'||e.key==='T'){TRAIL=!TRAIL;}});
 const hint=document.getElementById('hint');let hg=false;function hideHint(){if(!hg){hg=true;hint.style.opacity=0;}}

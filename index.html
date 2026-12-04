@@ -228,6 +228,9 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 .priv{position:relative;margin-top:22px;font-size:9.5px;line-height:1.9;color:#9a938a}
 
 @media (max-width:900px){
+  /* 폰에서 화면 둘레 검정 테두리. body 가 이미 검정이라 #stage 를 들이기만 하면 된다.
+     ★app.js 의 드래그 좌표는 clientX 가 아니라 offsetX(캔버스 기준)라 들여도 안 어긋난다 */
+  #stage{inset:14px}
   .tl{left:12px;top:12px} .tr{right:12px;top:12px}
   .tl h1{font-size:13px} .addrv{font-size:13px}
   .bl{left:12px;bottom:158px} .br{right:12px;bottom:150px}
@@ -328,7 +331,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     <div class="priv">손을 펴고 바닥을 긁듯 번갈아 저으면 기록이 넘어갑니다<br>카메라 영상은 기기 안에서만 처리하고 어디에도 보내지 않습니다<br>거부해도 드래그로 볼 수 있습니다</div>
   </div>
 </div>
-<script src="app.js?v=fly"></script>
+<script src="app.js?v=frame"></script>
 <script src="hand.js?v=step"></script>
 <script src="paik.js?v=past"></script>
 </body></html>
