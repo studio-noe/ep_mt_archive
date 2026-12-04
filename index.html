@@ -227,10 +227,13 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
 .go:hover{border-color:var(--red);color:var(--red)}
 .priv{position:relative;margin-top:22px;font-size:9.5px;line-height:1.9;color:#9a938a}
 
+/* ★지도 / 마커 / 눈금 글자는 #stage 안에 있다. z-index 없이 두면 CRT 층(10~12)과 HUD(30) 아래로
+   깔린다. 예전엔 #stage 밖이라 저절로 위에 그려졌다. HUD 와 같은 30 이면 뒤에 오는 쪽이 위다 */
+.mapwrap,.rmarker,.foot,.hint{z-index:30}
 @media (max-width:900px){
   /* 폰에서 화면 둘레 검정 테두리. body 가 이미 검정이라 #stage 를 들이기만 하면 된다.
      ★app.js 의 드래그 좌표는 clientX 가 아니라 offsetX(캔버스 기준)라 들여도 안 어긋난다 */
-  #stage{inset:14px}
+  #stage,.intro{inset:14px}   /* .intro(비디오 배경 인트로)는 #stage 밖에 있어 따로 들인다 */
   .tl{left:12px;top:12px} .tr{right:12px;top:12px}
   .tl h1{font-size:13px} .addrv{font-size:13px}
   .bl{left:12px;bottom:158px} .br{right:12px;bottom:150px}
@@ -291,7 +294,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
     </div>
   </div>
 
-  </div>
 
   <!-- 지도 레이어 (HUD 밖 — 흐려지지 않는다) -->
   <div class="mapwrap">
@@ -309,6 +311,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
   <div class="foot"><span>0.0 km</span><span id="seqlab"></span><span>21.25 km</span></div>
   <div class="hint" id="hint"></div>
 
+</div><!-- /stage : 지도 / 능선 / 마커도 #stage 안에 둔다. 폰 테두리로 #stage 를 들이면 같이 들어간다 -->
   <!-- 인트로 -->
   <div class="intro" id="intro">
     <video class="ibg" id="ibg" muted loop playsinline autoplay preload="auto" src="web/flyover.mp4"></video>
