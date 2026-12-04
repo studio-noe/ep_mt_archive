@@ -212,7 +212,10 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 }
 /* 빈칸 자리의 괘선. 글자 바닥에 붙인다 */
 .cascade .rule{display:inline-block;width:clamp(46px,9vw,150px);height:.07em;
-  background:var(--red);margin:0 .22em;vertical-align:baseline}
+  margin:0 .22em;vertical-align:baseline;box-sizing:border-box;
+  /* 글자와 같이 : 테두리만 두고 속은 스크롤 값(--p, 부모 .cl 에서 물려받음)이 채운다 */
+  border:1.5px solid var(--red);
+  background:color-mix(in srgb,var(--red) calc(var(--p,0)*100%),transparent)}
 #s1 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;
   gap:12px 30px;padding:20px var(--pad) 22px}
 #s1 .meta div{font:500 12px/1.9 "DM Mono",monospace;
@@ -461,6 +464,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   #s3 .g2u>.cell:nth-child(even){border-top:0;padding-top:0}
   .lede .cols{column-count:1}
   .out{-webkit-text-stroke-width:1px;text-stroke-width:1px}
+  .cascade .rule{border-width:1px}
   #peep{width:92px}
   #bar{height:60px}
   #peep img,#peep video{height:118px}
