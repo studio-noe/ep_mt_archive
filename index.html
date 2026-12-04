@@ -309,6 +309,17 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;color:v
   <!-- 인트로 -->
   <div class="intro" id="intro">
     <video class="ibg" id="ibg" muted loop playsinline autoplay preload="auto" src="web/flyover.mp4"></video>
+    <script>
+    /* 저전력 모드에서 iOS 가 autoplay 를 막을 수 있다. 먼저 직접 play() 해 보고,
+       막히면 첫 터치 / 스크롤 / 키 입력 때 다시 튼다(사용자 동작 안의 play() 는 허용된다) */
+    (function(){const v=document.getElementById('ibg');if(!v)return;
+      const ev=['touchstart','pointerdown','keydown','wheel','scroll'];
+      const kick=()=>{v.muted=true;const p=v.play();if(p)p.then(off,()=>{});};
+      const off=()=>ev.forEach(e=>removeEventListener(e,kick,true));
+      ev.forEach(e=>addEventListener(e,kick,{capture:true,passive:true}));
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v.paused)kick();});
+      kick();})();
+    </script>
     <div class="idim"></div>
     <div class="t"><span class="l">Eunpyeong</span><br><span class="l">Mountain</span><br><em class="l">Archive</em></div>
     <div class="s">Mountain through <br> a trail runner's eyes</div>
