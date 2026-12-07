@@ -240,6 +240,7 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
   padding:0 var(--pad) 22px}
 #prof .plot{position:relative;aspect-ratio:5/2;cursor:crosshair}
 #prof svg{display:block;width:100%;height:100%;overflow:visible}
+#prof .dots{position:absolute;inset:0}
 #prof .area{fill:var(--red);opacity:.07}
 #prof .ln{fill:none;stroke:var(--red);stroke-width:1.3;vector-effect:non-scaling-stroke}
 #prof .cut{fill:var(--red);cursor:pointer;transition:opacity .18s}
@@ -726,14 +727,17 @@ const peep = document.getElementById('peep');
 plot.insertAdjacentHTML('afterbegin',
   '<svg viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="none">' +
   '<path class="area" d="'+line+' L'+VW+','+VH+' L0,'+VH+' Z"/>' +
-  '<path class="ln" d="'+line+'"/>' +
+  '<path class="ln" d="'+line+'"/></svg>' +
+  /* ★점은 늘어나는 viewBox 밖에 따로 그린다. preserveAspectRatio none 안에 두면
+     원은 타원, 마름모는 찌그러진 사각형이 된다. 자리만 % 로 잡고 모양은 px 그대로 */
+  '<svg class="dots">' +
   PH.map((p,i)=>{
-    const x=X(p.km), y=Y(eleAt(p.km)), o=dens(p.hr), r=p.t==='v'?4.4:3.2;
+    const x=(X(p.km)/VW*100).toFixed(2)+'%', y=(Y(eleAt(p.km))/VH*100).toFixed(2)+'%', o=dens(p.hr), r=p.t==='v'?4.4:3.2;
     /* 7월은 마름모, 10월은 원. 인쇄물과 같은 구분 */
-    return p.d===7
-      ? '<rect class="cut" data-i="'+i+'" x="'+(x-r)+'" y="'+(y-r)+'" width="'+(r*2)+'" height="'+(r*2)+
-        '" transform="rotate(45 '+x+' '+y+')" opacity="'+o+'"/>'
-      : '<circle class="cut" data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="'+r+'" opacity="'+o+'"/>';
+    const d=(r*1.3).toFixed(1);
+    return '<svg x="'+x+'" y="'+y+'" overflow="visible">' + (p.d===7
+      ? '<path class="cut" data-i="'+i+'" d="M0,-'+d+' L'+d+',0 L0,'+d+' L-'+d+',0 Z" opacity="'+o+'"/>'
+      : '<circle class="cut" data-i="'+i+'" r="'+r+'" opacity="'+o+'"/>') + '</svg>';
   }).join('') + '</svg>');
 document.getElementById('axis').innerHTML =
   [0,5,10,15,T].map((k,i,a)=>{
