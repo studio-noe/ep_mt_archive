@@ -243,10 +243,12 @@ body.lit .cascade .cl .ln{animation:rise 1.25s cubic-bezier(.16,.84,.24,1) forwa
 #prof .dots{position:absolute;inset:0}
 #prof .area{fill:var(--red);opacity:.07}
 #prof .ln{fill:none;stroke:var(--red);stroke-width:1.3;vector-effect:non-scaling-stroke}
-#prof .cut{fill:var(--red);cursor:pointer;transition:opacity .18s}
+/* 샘플 D(2026-12-07 NOE) : 작은 고리 하나로 통일. 10월은 빈 원, 7월은 찬 원, 고심박만 크게 */
+#prof .cut{fill:#fff;stroke:var(--red);stroke-width:1.2;cursor:pointer;transition:opacity .18s}
+#prof .cut.j{fill:var(--red)}
 #prof .plot:hover .cut{opacity:.3}
 #prof .cut:hover,#prof .cut.near{opacity:1}
-#prof .cut.near{stroke:var(--red);stroke-width:5;stroke-opacity:.22;paint-order:stroke}
+#prof .cut.near{fill:var(--red);stroke-width:4;stroke-opacity:.35;paint-order:stroke}
 #cur{position:absolute;top:0;bottom:0;width:1px;background:var(--red);
   opacity:0;transition:opacity .2s;pointer-events:none}
 #cur::after{content:'';position:absolute;left:-3.5px;width:8px;height:8px;
@@ -689,8 +691,6 @@ const eleAt = km => {
   }
   return last[1];
 };
-/* 심박 농도 3단. app.js hrHex 와 같은 분기 */
-const dens = hr => { const t=(hr-120)/60; return t>.6 ? 1 : t>.3 ? .6 : .3; };
 const line = PR.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(2)+','+Y(p[1]).toFixed(2)).join(' ');
 const src  = p => 'web/' + p.n + (p.t==='v' ? '.mp4' : '.jpg');
 
@@ -732,12 +732,9 @@ plot.insertAdjacentHTML('afterbegin',
      원은 타원, 마름모는 찌그러진 사각형이 된다. 자리만 % 로 잡고 모양은 px 그대로 */
   '<svg class="dots">' +
   PH.map((p,i)=>{
-    const x=(X(p.km)/VW*100).toFixed(2)+'%', y=(Y(eleAt(p.km))/VH*100).toFixed(2)+'%', o=dens(p.hr), r=p.t==='v'?4.4:3.2;
-    /* 7월은 마름모, 10월은 원. 인쇄물과 같은 구분 */
-    const d=(r*1.3).toFixed(1);
-    return '<svg x="'+x+'" y="'+y+'" overflow="visible">' + (p.d===7
-      ? '<path class="cut" data-i="'+i+'" d="M0,-'+d+' L'+d+',0 L0,'+d+' L-'+d+',0 Z" opacity="'+o+'"/>'
-      : '<circle class="cut" data-i="'+i+'" r="'+r+'" opacity="'+o+'"/>') + '</svg>';
+    const x=(X(p.km)/VW*100).toFixed(2)+'%', y=(Y(eleAt(p.km))/VH*100).toFixed(2)+'%';
+    const r=(p.hr-120)/60>.6?3.6:2.6;
+    return '<svg x="'+x+'" y="'+y+'" overflow="visible"><circle class="cut'+(p.d===7?' j':'')+'" data-i="'+i+'" r="'+r+'"/></svg>';
   }).join('') + '</svg>');
 document.getElementById('axis').innerHTML =
   [0,5,10,15,T].map((k,i,a)=>{
@@ -748,8 +745,8 @@ document.getElementById('axis').innerHTML =
 document.getElementById('legend').innerHTML =
   '<span><b>'+D.photos.length+'</b> CUTS</span>' +
   '<span>PHOTO <b>'+nP+'</b> / VIDEO <b>'+nV+'</b></span>' +
-  '<span>OCTOBER <b>'+n10+'</b> (&#9679;) / JULY <b>'+n7+'</b> (&#9670;)</span>' +
-  '<span>점의 농도 = 심박</span>';
+  '<span>OCTOBER <b>'+n10+'</b> (&#9675;) / JULY <b>'+n7+'</b> (&#9679;)</span>' +
+  '<span>큰 점 = 고심박</span>';
 
 let nearEl = null;
 function scrub(clientX){
