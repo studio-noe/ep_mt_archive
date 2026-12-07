@@ -724,6 +724,20 @@ const prof = document.getElementById('prof');
 const cur  = document.getElementById('cur');
 const read = document.getElementById('read');
 const peep = document.getElementById('peep');
+/* ★150m 안에 몰린 컷은 점 하나로 합친다(2026-12-07). 한 자리에서 여러 장 찍은 곳은
+   점이 겹겹이 쌓여 떡처럼 뭉쳤다. 대표는 묶음 중 심박이 가장 높은 컷, 7월이 절반 넘으면 찬 원.
+   DOT_OF[i] = 컷 i 가 속한 점의 대표 index (스크럽 하이라이트용) */
+const MERGE_KM = .15, DOTS = [], DOT_OF = [];
+PH.forEach((p,i)=>{
+  let g = DOTS[DOTS.length-1];
+  if (!g || p.km - PH[g.i0].km > MERGE_KM) DOTS.push(g = {i0:i, idx:[]});
+  g.idx.push(i);
+});
+DOTS.forEach(g=>{
+  g.rep = g.idx.reduce((a,b)=>PH[b].hr>PH[a].hr?b:a);
+  g.jul = g.idx.filter(i=>PH[i].d===7).length*2 > g.idx.length;
+  g.idx.forEach(i=>DOT_OF[i]=g.rep);
+});
 plot.insertAdjacentHTML('afterbegin',
   '<svg viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="none">' +
   '<path class="area" d="'+line+' L'+VW+','+VH+' L0,'+VH+' Z"/>' +
@@ -731,10 +745,10 @@ plot.insertAdjacentHTML('afterbegin',
   /* ★점은 늘어나는 viewBox 밖에 따로 그린다. preserveAspectRatio none 안에 두면
      원은 타원, 마름모는 찌그러진 사각형이 된다. 자리만 % 로 잡고 모양은 px 그대로 */
   '<svg class="dots">' +
-  PH.map((p,i)=>{
-    const x=(X(p.km)/VW*100).toFixed(2)+'%', y=(Y(eleAt(p.km))/VH*100).toFixed(2)+'%';
+  DOTS.map(g=>{
+    const p=PH[g.rep], x=(X(p.km)/VW*100).toFixed(2)+'%', y=(Y(eleAt(p.km))/VH*100).toFixed(2)+'%';
     const r=(p.hr-120)/60>.6?3.6:2.6;
-    return '<svg x="'+x+'" y="'+y+'" overflow="visible"><circle class="cut'+(p.d===7?' j':'')+'" data-i="'+i+'" r="'+r+'"/></svg>';
+    return '<svg x="'+x+'" y="'+y+'" overflow="visible"><circle class="cut'+(g.jul?' j':'')+'" data-i="'+g.rep+'" r="'+r+'"/></svg>';
   }).join('') + '</svg>');
 document.getElementById('axis').innerHTML =
   [0,5,10,15,T].map((k,i,a)=>{
@@ -774,7 +788,7 @@ function scrub(clientX){
         : '<img src="'+src(best)+'" alt="">') + '</span>' +
         '<span>'+best.km.toFixed(2)+' km / '+best.hr+' bpm / '+best.tm+'</span>';
     }
-    const el = plot.querySelector('.cut[data-i="'+bi+'"]');
+    const el = plot.querySelector('.cut[data-i="'+DOT_OF[bi]+'"]');
     if (nearEl !== el){ if (nearEl) nearEl.classList.remove('near'); nearEl = el; if (el) el.classList.add('near'); }
   } else {
     peep.style.display = 'none';
